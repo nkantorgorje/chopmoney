@@ -1,0 +1,114 @@
+/* ==========================================================
+   ChopMoney design tokens
+   Source: ChopMoney Design Document, "UI design" (page 13)
+   Owner: Hilda. Goes in src/styles/tokens.css
+
+   Dark mode:
+   - Follows the phone's setting until the user picks one.
+   - When the user picks one in Settings, the app sets
+     data-theme="light" or data-theme="dark" on <html>
+     (saved to users.theme). That choice wins.
+   ========================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* ---------- Light theme (default) ---------- */
+:root {
+  /* Colour */
+  --primary: #0f3d2e;          /* header, primary buttons */
+  --on-primary: #ffffff;       /* text on primary */
+  --accent: #e0a526;           /* highlights, active tab (fill only, never text on white) */
+  --on-accent: #0f3d2e;        /* text on accent */
+  --surface: #f7f0e3;          /* card background */
+  --bg: #ffffff;               /* page background */
+  --ok: #17663f;               /* green status */
+  --warn: #8a5a0f;             /* amber status */
+  --danger: #b3261e;           /* red status, over budget */
+
+  /* Not in the design doc: added so components have text and border colours.
+     Hilda to confirm with the team. */
+  --text: #1b2420;
+  --text-muted: #4a5750;
+  --border: #d9cfba;
+  --focus-ring: #0f3d2e;
+
+  color-scheme: light;
+}
+
+/* ---------- Dark theme: phone setting, unless user chose light ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --primary: #3fa877;
+    --on-primary: #0b1f17;
+    --accent: #f2c14e;
+    --on-accent: #1b2420;
+    --surface: #1b2420;
+    --bg: #111816;
+    --ok: #4cc38a;
+    --warn: #f2c14e;
+    --danger: #f07167;
+
+    --text: #f7f0e3;
+    --text-muted: #b7c2bb;
+    --border: #2e3a34;
+    --focus-ring: #f2c14e;
+
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Dark theme: user chose dark in Settings ---------- */
+:root[data-theme="dark"] {
+  --primary: #3fa877;
+  --on-primary: #0b1f17;
+  --accent: #f2c14e;
+  --on-accent: #1b2420;
+  --surface: #1b2420;
+  --bg: #111816;
+  --ok: #4cc38a;
+  --warn: #f2c14e;
+  --danger: #f07167;
+
+  --text: #f7f0e3;
+  --text-muted: #b7c2bb;
+  --border: #2e3a34;
+  --focus-ring: #f2c14e;
+
+  color-scheme: dark;
+}
+
+/* ---------- Tokens that do not change with theme ---------- */
+:root {
+  /* Type: Inter, falling back to the system sans-serif */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-body: 1rem;           /* 16px */
+  --text-small: 0.875rem;      /* 14px */
+  --text-title: 1.25rem;       /* 20px */
+  --text-hero: 3rem;           /* 48px, the Days Until Broke number */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --line-height: 1.5;
+
+  /* Spacing */
+  --space-1: 0.25rem;          /* 4px */
+  --space-2: 0.5rem;           /* 8px */
+  --space-3: 0.75rem;          /* 12px */
+  --space-4: 1rem;             /* 16px */
+  --space-6: 1.5rem;           /* 24px */
+  --space-8: 2rem;             /* 32px */
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  /* Accessibility: tap targets at least 44px */
+  --tap-target: 44px;
+  --focus-width: 3px;
+}
+
+/* Breakpoints (CSS variables don't work inside @media, so use these numbers):
+   - phones from 360px: one column + bottom tab bar
+   - tablets from 768px: two-column cards
+   - desktop from 1024px: side nav */
