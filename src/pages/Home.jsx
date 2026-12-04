@@ -1,0 +1,172 @@
+import { Link } from 'react-router-dom'
+import EmptyState from '../components/EmptyState'
+import Icon from '../components/Icon'
+import { useAuth } from '../hooks/useAuth'
+import { daysUntil, formatDate, formatMoney } from '../lib/format'
+
+const QUICK_LINKS = [
+  { to: '/spend', label: 'Add expense', icon: 'plus' },
+  { to: '/save', label: 'Save to a jar', icon: 'jar' },
+  { to: '/groups', label: 'Split a bill', icon: 'users' },
+  { to: '/more', label: 'Your account', icon: 'more' },
+]
+
+export default function Home() {
+  const { user } = useAuth()
+  const allowance = user?.allowance
+  const nextIn = daysUntil(allowance?.nextExpectedOn)
+  const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
+  const today = new Date().toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+
+  return (
+    <div className="page home">
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">Akwaaba</p>
+          <h1>Hello, {firstName}</h1>
+          <p className="page-sub">
+            {user?.campus ? `${user.campus} · ` : ''}
+            {today}
+          </p>
+        </div>
+        <Link to="/spend" className="btn btn--primary">
+          <Icon name="plus" size={20} />
+          Add expense
+        </Link>
+      </header>
+
+      <div className="grid-2">
+        <section className="card status-hero" aria-labelledby="days-title">
+          <div className="status-hero__top">
+            <p className="eyebrow">Days until broke</p>
+            <span className="badge">No spending yet</span>
+          </div>
+          <p className="status-hero__number" id="days-title">
+            —
+          </p>
+          <p className="status-hero__text">
+            Log your first MoMo or cash expense and your countdown starts right away.
+          </p>
+          <div className="status-hero__track" aria-hidden="true">
+            <span style={{ width: '0%' }} />
+          </div>
+          <Link to="/spend" className="btn btn--light status-hero__action">
+            Log spending
+            <Icon name="arrow" size={20} />
+          </Link>
+        </section>
+
+        <section className="card" aria-labelledby="next-allowance-title">
+          <div className="card-head">
+            <div>
+              <p className="eyebrow">Next allowance</p>
+              <h2 id="next-allowance-title">
+                {allowance ? 'Your next payday' : 'Allowance not set'}
+              </h2>
+            </div>
+            <span className="card-icon" aria-hidden="true">
+              <Icon name="calendar" size={22} />
+            </span>
+          </div>
+
+          {allowance ? (
+            <>
+              <p className="card-amount">{formatMoney(allowance.amount, { withSymbol: true })}</p>
+              <p className="card-note">
+                {nextIn === 0 ? 'Arrives today' : `In ${nextIn} ${nextIn === 1 ? 'day' : 'days'}`}
+                {' · '}
+                {formatDate(allowance.nextExpectedOn)}
+              </p>
+            </>
+          ) : (
+            <p className="card-note">
+              Add your allowance and next payday so Home can count down with you.
+            </p>
+          )}
+
+          <dl className="detail-list">
+            <div>
+              <dt>Campus</dt>
+              <dd>{user?.campus || 'Not set'}</dd>
+            </div>
+            <div>
+              <dt>Last allowance</dt>
+              <dd>{allowance ? formatMoney(allowance.amount, { withSymbol: true }) : '—'}</dd>
+            </div>
+            <div>
+              <dt>Received on</dt>
+              <dd>{allowance ? formatDate(allowance.receivedOn) : '—'}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <section className="card" aria-labelledby="recent-title">
+        <div className="card-head">
+          <div>
+            <h2 id="recent-title">Recent spending</h2>
+            <p>Your latest transactions will appear here.</p>
+          </div>
+          <Link to="/spend" className="text-link">
+            See all
+            <Icon name="arrow" size={16} />
+          </Link>
+        </div>
+        <EmptyState
+          icon="receipt"
+          title="No spending yet"
+          description="Log a MoMo or cash expense to start tracking where your money goes."
+          action={
+            <Link to="/spend" className="btn btn--primary">
+              Add expense
+            </Link>
+          }
+        />
+      </section>
+
+      <div className="grid-2">
+        <section className="card" aria-labelledby="quick-actions-title">
+          <h2 id="quick-actions-title">Quick actions</h2>
+          <div className="quick-grid">
+            {QUICK_LINKS.map((link) => (
+              <Link key={link.to} to={link.to} className="quick-link">
+                <span className="quick-link__icon" aria-hidden="true">
+                  <Icon name={link.icon} size={20} />
+                </span>
+                <span>{link.label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="card" aria-labelledby="jars-title">
+          <div className="card-head">
+            <div>
+              <h2 id="jars-title">Savings jars</h2>
+              <p>Put something aside for what matters.</p>
+            </div>
+            <Link to="/save" className="text-link">
+              Open
+              <Icon name="arrow" size={16} />
+            </Link>
+          </div>
+          <EmptyState
+            compact
+            icon="jar"
+            title="No jars yet"
+            description="Create a jar for rent, books or a rainy day."
+            action={
+              <Link to="/save" className="btn btn--secondary">
+                Create a jar
+              </Link>
+            }
+          />
+        </section>
+      </div>
+    </div>
+  )
+}
