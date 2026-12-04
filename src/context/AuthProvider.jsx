@@ -4,10 +4,11 @@ import { request } from '../api/http'
 import { fetchLatestAllowance } from '../api/allowances'
 
 const STORAGE_KEY = 'chopmoney.user'
+const REMEMBER_KEY = 'chopmoney.remember'
 
 function readStoredUser() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
     return parsed && typeof parsed === 'object' ? parsed : null
@@ -16,10 +17,33 @@ function readStoredUser() {
   }
 }
 
-function saveUser(user) {
+function readRemembered() {
   try {
-    if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
-    else localStorage.removeItem(STORAGE_KEY)
+    return localStorage.getItem(REMEMBER_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function saveUser(user, remember = readRemembered()) {
+  try {
+    if (!user) {
+      localStorage.removeItem(STORAGE_KEY)
+      sessionStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(REMEMBER_KEY)
+      return
+    }
+
+    const payload = JSON.stringify(user)
+    localStorage.setItem(REMEMBER_KEY, String(remember))
+
+    if (remember) {
+      localStorage.setItem(STORAGE_KEY, payload)
+      sessionStorage.removeItem(STORAGE_KEY)
+    } else {
+      sessionStorage.setItem(STORAGE_KEY, payload)
+      localStorage.removeItem(STORAGE_KEY)
+    }
   } catch {
     // A blocked storage must not stop the user from signing in for this visit.
   }
@@ -59,18 +83,18 @@ async function withOnboardingState(account) {
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
 
-  const signIn = useCallback(async (email, password) => {
+  const signIn = useCallback(async (email, password, { remember = true } = {}) => {
     const result = await request('/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
     const account = await withOnboardingState(normalizeUser(result))
-    saveUser(account)
+    saveUser(account, remember)
     setUser(account)
     return account
   }, [])
 
-  const signUp = useCallback(async ({ name, email, password, campus }) => {
+  const signUp = useCallback(async ({ name, email, password, campus, remember = true }) => {
     const result = await request('/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -83,7 +107,7 @@ export default function AuthProvider({ children }) {
       }),
     })
     const account = { ...normalizeUser(result), onboarded: false }
-    saveUser(account)
+    saveUser(account, remember)
     setUser(account)
     return account
   }, [])

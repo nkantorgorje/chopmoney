@@ -3,57 +3,43 @@ import Icon from './Icon'
 import './AuthLayout.css'
 
 export default function AuthLayout({
-  eyebrow = 'ChopMoney',
+  eyebrow,
   title,
+  accent,
   description,
-  asideTitle,
-  asideText,
-  asidePoints = [],
   wide = false,
   children,
 }) {
   return (
     <div className="auth-layout">
-      <aside className="auth-aside">
-        <div className="auth-aside__brand">
-          <Brand />
-        </div>
-
-        <div className="auth-aside__copy">
-          <p className="eyebrow eyebrow--light">{eyebrow}</p>
-          <p className="auth-aside__title">{asideTitle}</p>
-          <p>{asideText}</p>
-          {asidePoints.length > 0 && (
-            <ul className="auth-aside__points">
-              {asidePoints.map((point) => (
-                <li key={point}>
-                  <Icon name="check" size={18} />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <p className="auth-aside__foot">
-          <Icon name="shield" size={16} />
-          CSM399 Group 44 · Demo project
-        </p>
-
-        <span className="auth-aside__ring" aria-hidden="true" />
-      </aside>
+      <div className="auth-aura" aria-hidden="true">
+        <span className="auth-aura__ribbon auth-aura__ribbon--gold" />
+        <span className="auth-aura__ribbon auth-aura__ribbon--jade" />
+        <span className="auth-aura__ribbon auth-aura__ribbon--deep" />
+      </div>
 
       <main className="auth-main">
         <div className={`auth-card${wide ? ' auth-card--wide' : ''}`}>
           <div className="auth-card__brand">
             <Brand />
           </div>
-          <div className="auth-card__head">
-            <h1>{title}</h1>
-            <p>{description}</p>
-          </div>
+
+          <header className="auth-card__head">
+            {eyebrow && <p className="auth-card__eyebrow">{eyebrow}</p>}
+            <h1>
+              {title}
+              {accent && <span className="auth-card__accent"> {accent}</span>}
+            </h1>
+            {description && <p className="auth-card__description">{description}</p>}
+          </header>
+
           {children}
         </div>
+
+        <p className="auth-legal">
+          <Icon name="shield" size={14} />
+          CSM399 Group 44 · Demo project
+        </p>
       </main>
     </div>
   )

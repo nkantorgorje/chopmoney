@@ -32,11 +32,6 @@
   color: var(--on-primary);
 }
 
-.auth-aside .brand {
-  color: var(--on-primary);
-}
-
-.app-header .brand__accent,
-.auth-aside .brand__accent {
+.app-header .brand__accent {
   color: var(--accent);
 }

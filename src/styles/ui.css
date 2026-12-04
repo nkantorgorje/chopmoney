@@ -242,11 +242,7 @@
 
 .field input,
 .field select,
-.field textarea,
-.auth-form input,
-.auth-form select,
-.onboarding-form input,
-.onboarding-form select {
+.field textarea {
   width: 100%;
   min-height: var(--tap-target);
   padding: 0.625rem 0.75rem;
@@ -256,8 +252,7 @@
   color: var(--text);
 }
 
-.field input::placeholder,
-.auth-form input::placeholder {
+.field input::placeholder {
   color: color-mix(in srgb, var(--text-muted) 75%, transparent);
 }
 

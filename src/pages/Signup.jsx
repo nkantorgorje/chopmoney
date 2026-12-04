@@ -15,6 +15,7 @@ export default function Signup() {
     password: '',
     confirm: '',
   })
+  const [remember, setRemember] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,12 +40,15 @@ export default function Signup() {
 
     setBusy(true)
     try {
-      await signUp({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        campus: form.campus,
-        password: form.password,
-      })
+      await signUp(
+        {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          campus: form.campus,
+          password: form.password,
+        },
+        { remember },
+      )
       navigate('/onboarding', { replace: true })
     } catch (signUpError) {
       setError(signUpError.message || 'Could not create your account. Please try again.')
@@ -56,74 +60,82 @@ export default function Signup() {
   return (
     <AuthLayout
       eyebrow="New account"
-      title="Create your account"
+      title="Create your"
+      accent="ChopMoney account"
       description="Start with your allowance. It takes about two minutes."
-      asideTitle="Small choices, calmer weeks."
-      asideText="ChopMoney turns your allowance into a daily number you can actually use."
-      asidePoints={[
-        'No bank or MoMo linking needed',
-        'Your campus total stays anonymous',
-        'Group money stays separate from yours',
-      ]}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {error && (
-          <p className="form-alert" role="alert">
+          <p className="auth-alert" role="alert">
             {error}
           </p>
         )}
 
-        <label className="field" htmlFor="signup-name">
-          Full name
-          <input
-            id="signup-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            placeholder="Ama Mensah"
-            value={form.name}
-            onChange={(event) => update('name', event.target.value)}
-            required
-          />
+        <label className="auth-field" htmlFor="signup-name">
+          <span className="auth-field__label">Full name</span>
+          <span className="auth-input-wrap">
+            <Icon name="user" size={18} />
+            <input
+              id="signup-name"
+              className="auth-input"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Ama Mensah"
+              value={form.name}
+              onChange={(event) => update('name', event.target.value)}
+              required
+            />
+          </span>
         </label>
 
-        <label className="field" htmlFor="signup-email">
-          Email address
-          <input
-            id="signup-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={(event) => update('email', event.target.value)}
-            required
-          />
+        <label className="auth-field" htmlFor="signup-email">
+          <span className="auth-field__label">Email address</span>
+          <span className="auth-input-wrap">
+            <Icon name="mail" size={18} />
+            <input
+              id="signup-email"
+              className="auth-input"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={(event) => update('email', event.target.value)}
+              required
+            />
+          </span>
         </label>
 
-        <label className="field" htmlFor="signup-campus">
-          Campus
-          <select
-            id="signup-campus"
-            name="campus"
-            value={form.campus}
-            onChange={(event) => update('campus', event.target.value)}
-            required
-          >
-            <option value="">Choose your campus</option>
-            {CAMPUSES.map((campus) => (
-              <option key={campus} value={campus}>
-                {campus}
-              </option>
-            ))}
-          </select>
+        <label className="auth-field" htmlFor="signup-campus">
+          <span className="auth-field__label">Campus</span>
+          <span className="auth-input-wrap">
+            <Icon name="building" size={18} />
+            <select
+              id="signup-campus"
+              className="auth-select"
+              name="campus"
+              value={form.campus}
+              onChange={(event) => update('campus', event.target.value)}
+              required
+            >
+              <option value="">Choose your campus</option>
+              {CAMPUSES.map((campus) => (
+                <option key={campus} value={campus}>
+                  {campus}
+                </option>
+              ))}
+            </select>
+          </span>
         </label>
 
-        <label className="field" htmlFor="signup-password">
-          Password
-          <span className="password-field">
+        <label className="auth-field" htmlFor="signup-password">
+          <span className="auth-field__label">Password</span>
+          <span className="auth-input-wrap">
+            <Icon name="lock" size={18} />
             <input
               id="signup-password"
+              className="auth-input auth-input--secret"
               name="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
@@ -135,37 +147,55 @@ export default function Signup() {
             />
             <button
               type="button"
-              className="password-toggle"
+              className="auth-reveal"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
               <Icon name={showPassword ? 'eyeOff' : 'eye'} size={20} />
             </button>
           </span>
-          <small>Do not reuse a real password. This demo is for coursework only.</small>
+          <span className="auth-hint">Do not reuse a real password. This demo is for coursework.</span>
         </label>
 
-        <label className="field" htmlFor="signup-confirm">
-          Confirm password
+        <label className="auth-field" htmlFor="signup-confirm">
+          <span className="auth-field__label">Confirm password</span>
+          <span className="auth-input-wrap">
+            <Icon name="lock" size={18} />
+            <input
+              id="signup-confirm"
+              className="auth-input auth-input--secret"
+              name="confirm"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Type it again"
+              value={form.confirm}
+              onChange={(event) => update('confirm', event.target.value)}
+              required
+            />
+          </span>
+        </label>
+
+        <label className="auth-check">
           <input
-            id="signup-confirm"
-            name="confirm"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Type it again"
-            value={form.confirm}
-            onChange={(event) => update('confirm', event.target.value)}
-            required
+            type="checkbox"
+            checked={remember}
+            onChange={(event) => setRemember(event.target.checked)}
           />
+          Keep me signed in on this device
         </label>
 
-        <button type="submit" className="btn btn--primary btn--full" disabled={busy}>
+        <button type="submit" className="auth-submit" disabled={busy}>
           {busy ? 'Creating account…' : 'Create account'}
+          {!busy && <Icon name="arrow" size={18} />}
         </button>
       </form>
 
       <p className="auth-switch">
         Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+      <p className="auth-note">
+        No bank or MoMo linking. Your campus totals stay anonymous.
       </p>
     </AuthLayout>
   )
