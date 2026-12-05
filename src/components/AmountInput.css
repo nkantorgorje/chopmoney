@@ -12,7 +12,7 @@
   min-height: var(--tap-target);
   padding: 0 var(--space-4);
   background: var(--bg);
-  border: 2px solid var(--border);
+  border: 2px solid var(--text-muted);
   border-radius: var(--radius-md);
 }
 
