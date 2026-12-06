@@ -6,8 +6,6 @@ import { useAuth } from '../hooks/useAuth'
 
 const RESET_NOTICE =
   'Password reset is not part of this demo. Create a new account if you are locked out.'
-const SOCIAL_NOTICE =
-  'Google and Apple sign-in are not available in this demo. Use your email and password.'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -119,29 +117,6 @@ export default function Login() {
           {!busy && <Icon name="arrow" size={18} />}
         </button>
       </form>
-
-      <div className="auth-divider">
-        <span>or continue with</span>
-      </div>
-
-      <div className="auth-social">
-        <button
-          type="button"
-          className="auth-social__btn"
-          onClick={() => setNotice(SOCIAL_NOTICE)}
-        >
-          <Icon name="google" size={18} />
-          Google
-        </button>
-        <button
-          type="button"
-          className="auth-social__btn"
-          onClick={() => setNotice(SOCIAL_NOTICE)}
-        >
-          <Icon name="apple" size={18} />
-          Apple
-        </button>
-      </div>
 
       {notice && (
         <p className="auth-hint" role="status">
