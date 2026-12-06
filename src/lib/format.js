@@ -33,7 +33,7 @@ export function formatDate(value, options) {
   )
 }
 
-export function daysUntil(value) {
+export function daysFromToday(value) {
   if (!value) return null
   const target = new Date(`${value}T00:00:00`)
   if (Number.isNaN(target.getTime())) return null
@@ -41,7 +41,42 @@ export function daysUntil(value) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
-  return Math.max(0, Math.ceil((target.getTime() - today.getTime()) / DAY_MS))
+  return Math.round((target.getTime() - today.getTime()) / DAY_MS)
+}
+
+export function daysUntil(value) {
+  const days = daysFromToday(value)
+  return days === null ? null : Math.max(0, days)
+}
+
+export function allowanceCountdown(value) {
+  const days = daysFromToday(value)
+  if (days === null) return null
+
+  if (days < 0) {
+    return {
+      days,
+      tone: 'late',
+      value: 'Late',
+      label: 'Your allowance is overdue. Update the expected date.',
+    }
+  }
+
+  if (days === 0) {
+    return {
+      days,
+      tone: 'today',
+      value: 'Today',
+      label: 'Your allowance arrives today.',
+    }
+  }
+
+  return {
+    days,
+    tone: 'soon',
+    value: `${days} ${days === 1 ? 'day' : 'days'}`,
+    label: 'until your next allowance',
+  }
 }
 
 export function todayISO() {

@@ -262,6 +262,12 @@
   font-weight: var(--weight-regular);
 }
 
+.field-error {
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+}
+
 .form-alert {
   padding: var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);

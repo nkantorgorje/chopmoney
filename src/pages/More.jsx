@@ -1,11 +1,78 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import AmountInput from '../components/AmountInput'
 import Icon from '../components/Icon'
+import { createAllowance } from '../api/allowances'
 import { useAuth } from '../hooks/useAuth'
-import { getInitials } from '../lib/format'
+import { addDaysISO, formatDate, formatMoney, getInitials, todayISO } from '../lib/format'
 
 export default function More() {
-  const { user, signOut } = useAuth()
+  const { user, setSession, signOut } = useAuth()
   const navigate = useNavigate()
+  const currentAllowance = user?.allowance
+  const [amount, setAmount] = useState(
+    currentAllowance?.amount ? String(currentAllowance.amount / 100) : '',
+  )
+  const [nextExpectedOn, setNextExpectedOn] = useState(
+    currentAllowance?.nextExpectedOn || addDaysISO(14),
+  )
+  const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function updateAmount(value) {
+    setAmount(value)
+    setErrors((current) => ({ ...current, amount: '' }))
+  }
+
+  async function handleAllowanceSubmit(event) {
+    event.preventDefault()
+    setFormError('')
+
+    const nextErrors = {}
+    const value = Number(amount)
+
+    if (!amount || !Number.isFinite(value) || value <= 0) {
+      nextErrors.amount = 'Enter the allowance you received.'
+    } else if (value > 100000) {
+      nextErrors.amount = 'Enter GH₵ 100,000 or less.'
+    }
+
+    if (!nextExpectedOn || nextExpectedOn < todayISO()) {
+      nextErrors.nextExpectedOn = 'Choose today or a later date.'
+    }
+
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
+    setBusy(true)
+    const pesewas = Math.round(value * 100)
+    const receivedOn = todayISO()
+
+    try {
+      const allowance = await createAllowance({
+        userId: user.id,
+        amount: pesewas,
+        receivedOn,
+        nextExpectedOn,
+      })
+
+      setSession({
+        onboarded: true,
+        allowance: {
+          id: allowance?.id,
+          amount: pesewas,
+          receivedOn,
+          nextExpectedOn,
+        },
+      })
+      navigate('/', { replace: true })
+    } catch (error) {
+      setFormError(error.message || 'Could not save your allowance. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   function handleSignOut() {
     signOut()
@@ -18,9 +85,80 @@ export default function More() {
         <div>
           <p className="eyebrow">Account</p>
           <h1>More</h1>
-          <p className="page-sub">Your profile, campus and session.</p>
+          <p className="page-sub">Your profile, allowance, campus and session.</p>
         </div>
       </header>
+
+      {user?.role !== 'admin' && (
+        <section className="card allowance-card" aria-labelledby="allowance-title">
+          <div className="card-head">
+            <div>
+              <p className="eyebrow">Allowance</p>
+              <h2 id="allowance-title">Record your allowance</h2>
+              <p>Saving a new allowance starts a fresh countdown on Home.</p>
+            </div>
+            <span className="card-icon" aria-hidden="true">
+              <Icon name="calendar" size={22} />
+            </span>
+          </div>
+
+          {currentAllowance && (
+            <p className="card-note">
+              Latest: {formatMoney(currentAllowance.amount, { withSymbol: true })} · next{' '}
+              {formatDate(currentAllowance.nextExpectedOn)}
+            </p>
+          )}
+
+          <form className="allowance-form" onSubmit={handleAllowanceSubmit} noValidate>
+            {formError && (
+              <p className="form-alert" role="alert">
+                {formError}
+              </p>
+            )}
+
+            <AmountInput
+              label="Allowance amount"
+              value={amount}
+              onChange={updateAmount}
+              error={errors.amount}
+            />
+
+            <label className="field" htmlFor="more-allowance-date">
+              Next allowance date
+              <input
+                id="more-allowance-date"
+                name="nextExpectedOn"
+                type="date"
+                min={todayISO()}
+                value={nextExpectedOn}
+                onChange={(event) => {
+                  setNextExpectedOn(event.target.value)
+                  setErrors((current) => ({ ...current, nextExpectedOn: '' }))
+                }}
+                aria-invalid={errors.nextExpectedOn ? 'true' : undefined}
+                aria-describedby={
+                  errors.nextExpectedOn ? 'more-allowance-error' : 'more-allowance-hint'
+                }
+                required
+              />
+              {errors.nextExpectedOn ? (
+                <small id="more-allowance-error" className="field-error">
+                  {errors.nextExpectedOn}
+                </small>
+              ) : (
+                <small id="more-allowance-hint">
+                  Home counts down to this date as soon as you save.
+                </small>
+              )}
+            </label>
+
+            <button type="submit" className="btn btn--primary" disabled={busy}>
+              <Icon name="check" size={20} />
+              {busy ? 'Saving…' : 'Save allowance'}
+            </button>
+          </form>
+        </section>
+      )}
 
       <div className="grid-2">
         <section className="card profile-card" aria-labelledby="profile-title">

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
-import { daysUntil, formatDate, formatMoney } from '../lib/format'
+import { allowanceCountdown, formatDate, formatMoney } from '../lib/format'
 
 const QUICK_LINKS = [
   { to: '/spend', label: 'Add expense', icon: 'plus' },
@@ -14,7 +14,7 @@ const QUICK_LINKS = [
 export default function Home() {
   const { user } = useAuth()
   const allowance = user?.allowance
-  const nextIn = daysUntil(allowance?.nextExpectedOn)
+  const countdown = allowanceCountdown(allowance?.nextExpectedOn)
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
   const today = new Date().toLocaleDateString('en-GB', {
     weekday: 'long',
@@ -76,16 +76,35 @@ export default function Home() {
           {allowance ? (
             <>
               <p className="card-amount">{formatMoney(allowance.amount, { withSymbol: true })}</p>
+              {countdown && (
+                <div className={`allowance-countdown allowance-countdown--${countdown.tone}`}>
+                  <strong className="allowance-countdown__value">{countdown.value}</strong>
+                  <span className="allowance-countdown__label">{countdown.label}</span>
+                </div>
+              )}
               <p className="card-note">
-                {nextIn === 0 ? 'Arrives today' : `In ${nextIn} ${nextIn === 1 ? 'day' : 'days'}`}
-                {' · '}
+                {countdown?.tone === 'late' ? 'Expected ' : 'Next on '}
                 {formatDate(allowance.nextExpectedOn)}
+                {countdown?.tone === 'late' && (
+                  <>
+                    {' · '}
+                    <Link to="/more" className="text-link">
+                      Update allowance
+                    </Link>
+                  </>
+                )}
               </p>
             </>
           ) : (
-            <p className="card-note">
-              Add your allowance and next payday so Home can count down with you.
-            </p>
+            <>
+              <p className="card-note">
+                Add your allowance and next payday so Home can count down with you.
+              </p>
+              <Link to="/more" className="text-link">
+                Set your allowance
+                <Icon name="arrow" size={16} />
+              </Link>
+            </>
           )}
 
           <dl className="detail-list">
