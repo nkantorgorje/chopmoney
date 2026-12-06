@@ -27,12 +27,14 @@
 }
 
 .status-hero .eyebrow {
-  color: color-mix(in srgb, var(--on-primary) 72%, transparent);
+  color: var(--on-primary);
+  opacity: 0.95;
 }
 
 .status-hero .badge {
-  background: color-mix(in srgb, var(--on-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--on-primary) 24%, transparent);
   color: var(--on-primary);
+  font-weight: var(--weight-bold);
 }
 
 .status-hero__top {
@@ -55,7 +57,7 @@
   max-width: 36ch;
   color: var(--on-primary);
   font-size: 0.9375rem;
-  opacity: 0.8;
+  opacity: 0.95;
 }
 
 .status-hero__track {
