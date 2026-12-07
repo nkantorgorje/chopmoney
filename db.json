@@ -1,5 +1,53 @@
 {
-  "users": [],
-  "categories": [],
-  "allowances": []
+  "users": [
+    {"id":1,"name":"Ama Admin","email":"admin@chopmoney.test","password":"$2a$10$3Ydd7BmJHUBMlzRyYoyFtOR6hhBieMr2fufMquJV8wJnFBt5aMhp6","campus":"KNUST","role":"admin","theme":"system"},
+    {"id":2,"name":"Kofi Mensah","email":"kofi@chopmoney.test","password":"$2a$10$3Ydd7BmJHUBMlzRyYoyFtOR6hhBieMr2fufMquJV8wJnFBt5aMhp6","campus":"KNUST","role":"student","theme":"system"},
+    {"id":3,"name":"Abena Owusu","email":"abena@chopmoney.test","password":"$2a$10$3Ydd7BmJHUBMlzRyYoyFtOR6hhBieMr2fufMquJV8wJnFBt5aMhp6","campus":"KNUST","role":"student","theme":"dark"}
+  ],
+  "allowances": [
+    {"id":1,"userId":2,"amount":120000,"receivedOn":"2026-12-01","nextExpectedOn":"2026-12-31"},
+    {"id":2,"userId":3,"amount":90000,"receivedOn":"2026-12-02","nextExpectedOn":"2027-01-02"}
+  ],
+  "categories": [
+    {"id":1,"name":"Chop","icon":"utensils","colour":"#E0A526","isDefault":true},
+    {"id":2,"name":"Data","icon":"wifi","colour":"#3FA877","isDefault":true},
+    {"id":3,"name":"Trotro","icon":"bus","colour":"#2F6FDB","isDefault":true},
+    {"id":4,"name":"Toiletries","icon":"droplet","colour":"#8A5A0F","isDefault":true},
+    {"id":5,"name":"Printing","icon":"printer","colour":"#6B4EA0","isDefault":true},
+    {"id":6,"name":"Church/Mosque","icon":"heart","colour":"#B3261E","isDefault":true},
+    {"id":7,"name":"Other","icon":"circle","colour":"#5F6B66","isDefault":true}
+  ],
+  "transactions": [
+    {"id":1,"userId":2,"kind":"expense","categoryId":1,"amount":1500,"method":"cash","momoRateId":null,"momoFee":0,"oneOff":false,"refId":null,"note":"Waakye","date":"2026-12-02"},
+    {"id":2,"userId":2,"kind":"expense","categoryId":3,"amount":350,"method":"cash","momoRateId":null,"momoFee":0,"oneOff":false,"refId":null,"note":"Ayeduase to Tech Junction","date":"2026-12-03"},
+    {"id":3,"userId":2,"kind":"expense","categoryId":2,"amount":2000,"method":"momo","momoRateId":1,"momoFee":20,"oneOff":false,"refId":null,"note":"Weekly bundle","date":"2026-12-04"},
+    {"id":4,"userId":3,"kind":"expense","categoryId":5,"amount":800,"method":"cash","momoRateId":null,"momoFee":0,"oneOff":false,"refId":null,"note":"Lecture notes","date":"2026-12-03"}
+  ],
+  "budgets": [
+    {"id":1,"userId":2,"categoryId":1,"limit":30000,"period":"allowance"},
+    {"id":2,"userId":3,"categoryId":2,"limit":8000,"period":"week"}
+  ],
+  "jars": [
+    {"id":1,"userId":2,"name":"Emergency","target":50000,"saved":12000,"monthlyContribution":5000,"dueDate":"2027-06-30"}
+  ],
+  "fees": [
+    {"id":1,"userId":2,"name":"Hostel","amount":500000,"saved":120000,"dueDate":"2027-02-01","repeatsYearly":true}
+  ],
+  "groups": [
+    {"id":1,"name":"Hall 7 Susu","type":"susu","contribution":5000,"frequencyDays":7,"startDate":"2026-12-01","payoutOrder":[2,3],"createdBy":2}
+  ],
+  "groupMembers": [
+    {"id":1,"groupId":1,"userId":2,"joinedOn":"2026-12-01"},
+    {"id":2,"groupId":1,"userId":3,"joinedOn":"2026-12-01"}
+  ],
+  "groupEntries": [
+    {"id":1,"groupId":1,"payerId":3,"amount":5000,"splitBetween":null,"round":0,"date":"2026-12-02"}
+  ],
+  "settlements": [],
+  "momoRates": [
+    {"id":1,"provider":"MTN","txType":"send","minAmount":1,"maxAmount":10000,"percentBp":100,"flat":0,"cap":null,"placeholder":true},
+    {"id":2,"provider":"MTN","txType":"cashout","minAmount":1,"maxAmount":100000,"percentBp":100,"flat":0,"cap":null,"placeholder":true},
+    {"id":3,"provider":"Telecel","txType":"send","minAmount":1,"maxAmount":10000,"percentBp":100,"flat":0,"cap":null,"placeholder":true},
+    {"id":4,"provider":"AirtelTigo","txType":"merchant","minAmount":1,"maxAmount":100000,"percentBp":0,"flat":0,"cap":null,"placeholder":true}
+  ]
 }
