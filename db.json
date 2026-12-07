@@ -1,5 +1,98 @@
 {
-  "users": [],
-  "categories": [],
-  "allowances": []
+  "users": [
+    {
+      "id": 1,
+      "name": "Ama Admin",
+      "email": "admin@chopmoney.test",
+      "role": "admin",
+      "passwordHash": "8d04ad9923bc126785a9b6a65b07e899:596c247ef0af846d30354970f118d5af56fe65002e33efaa4cc9f56799a8f241",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Kofi Mensah",
+      "email": "kofi@chopmoney.test",
+      "role": "student",
+      "passwordHash": "a0edc96eee68b3ca7db9e4a8c398cdc5:877e56313f5e7e60575a0ecf874673c5fc77453d8f75f942dbbc89294f28efec",
+      "createdAt": "2026-12-01T09:05:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Abena Owusu",
+      "email": "abena@chopmoney.test",
+      "role": "student",
+      "passwordHash": "00228f4e4d30526c3552673d48f14c5e:680800daf539a33d15cf8337336f0f7d4d2ce48098df8df443c70208f841f11a",
+      "createdAt": "2026-12-01T09:10:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "userId": 2,
+      "type": "expense",
+      "category": "Chop",
+      "amountPesewas": 1500,
+      "note": "Waakye",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "type": "expense",
+      "category": "Trotro",
+      "amountPesewas": 350,
+      "note": "Ayeduase to Tech Junction",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-01T13:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "type": "income",
+      "category": "Allowance",
+      "amountPesewas": 80000,
+      "note": "December allowance",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "userId": 3,
+      "type": "expense",
+      "category": "Data",
+      "amountPesewas": 2000,
+      "note": "Weekly bundle",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "userId": 2,
+      "category": "Chop",
+      "limitPesewas": 30000,
+      "month": "2026-12",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": 3,
+      "category": "Data",
+      "limitPesewas": 8000,
+      "month": "2026-12",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    }
+  ],
+  "jars": [
+    {
+      "id": 1,
+      "userId": 2,
+      "name": "Hostel fees",
+      "targetPesewas": 500000,
+      "savedPesewas": 120000,
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    }
+  ]
 }
