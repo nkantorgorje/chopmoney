@@ -8,7 +8,7 @@
 | `dev` | Finished features |
 | `feature/short-name` | One feature each, created from `dev` |
 
-No one pushes directly to `main` or `dev`.
+`main` and `dev` are protected. Nobody pushes to them directly: every change goes through a pull request into `dev`, with one approval and a passing `lint-and-test` check.
 
 Use lowercase words joined by hyphens, for example `feature/momo-calculator`.
 
@@ -42,7 +42,7 @@ Say what the commit changes, in the present tense.
 A pull request can merge only when it has:
 
 - one approving review from someone other than the author
-- a passing CI run (install, ESLint and Vitest)
+- a passing `lint-and-test` CI run (install, ESLint and Vitest)
 
 In the description, say what changed, how to test it, and which user story it covers (US1 to US13). Add screenshots for screen changes.
 
