@@ -103,19 +103,24 @@ Mitigations:
 - A strong `JWT_SECRET_KEY` set on Render
 - Login tokens that expire after 1 hour
 
-`json-server-auth` does not read `JWT_SECRET_KEY` from the environment by itself; its built-in key is public. `server.js` must apply it:
+`json-server-auth` does not read `JWT_SECRET_KEY` from the environment by itself; its key is hard-coded as `json-server-auth-123456`. If `server.js` does not apply the variable, setting it on Render does nothing.
+
+**For Frimpong's `server.js`.** This project is an ES module (`"type": "module"`), so use `import`, not `require`. Add this near the other imports:
 
 ```js
-const constants = require('json-server-auth/dist/constants')
-if (process.env.JWT_SECRET_KEY) constants.JWT_SECRET_KEY = process.env.JWT_SECRET_KEY
+import constants from 'json-server-auth/dist/constants.js'
+
+if (process.env.JWT_SECRET_KEY) {
+  constants.JWT_SECRET_KEY = process.env.JWT_SECRET_KEY
+}
 ```
 
-**TODO:** confirm that `server.js` includes this.
+**Not yet tested in the team's `server.js`.** Once it is added, check that a token signed with the old public key is rejected (401).
 
 ## Tests
 
 ```bash
-npm test        # TODO: confirm script name
+npm test
 npm run lint
 ```
 
