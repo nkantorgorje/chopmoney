@@ -1,21 +1,78 @@
+import { Route, Routes } from 'react-router-dom'
+import AppShell from './components/AppShell'
+import {
+  OnboardingOnly,
+  PublicOnly,
+  RequireAdmin,
+  RequireAuth,
+  RequireOnboarded,
+  RequireStudent,
+} from './components/RouteGuards'
+import Admin from './pages/Admin'
+import Groups from './pages/Groups'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import More from './pages/More'
+import NotFound from './pages/NotFound'
+import Onboarding from './pages/Onboarding'
+import Save from './pages/Save'
+import Signup from './pages/Signup'
+import Spend from './pages/Spend'
+import './pages/pages.css'
 
-import { useState } from 'react'
-import Login from './auth/Login'
-import Signup from './auth/Signup'
-import './App.css'
-
-function App() {
-  const [showSignup, setShowSignup] = useState(false)
-
+export default function App() {
   return (
-    <main>
-      {showSignup ? (
-        <Signup onSwitchToLogin={() => setShowSignup(false)} />
-      ) : (
-        <Login onSwitchToSignup={() => setShowSignup(true)} />
-      )}
-    </main>
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          <PublicOnly>
+            <Login />
+          </PublicOnly>
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          <PublicOnly>
+            <Signup />
+          </PublicOnly>
+        }
+      />
+
+      <Route element={<RequireAuth />}>
+        <Route
+          path="/onboarding"
+          element={
+            <OnboardingOnly>
+              <Onboarding />
+            </OnboardingOnly>
+          }
+        />
+
+        <Route element={<AppShell />}>
+          <Route element={<RequireStudent />}>
+            <Route element={<RequireOnboarded />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/spend" element={<Spend />} />
+              <Route path="/save" element={<Save />} />
+              <Route path="/groups" element={<Groups />} />
+            </Route>
+          </Route>
+
+          <Route path="/more" element={<More />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <Admin />
+              </RequireAdmin>
+            }
+          />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   )
 }
-
-export default App

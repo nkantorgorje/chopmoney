@@ -1,0 +1,39 @@
+.status-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.status-card--ok { border-color: var(--ok); }
+.status-card--warn { border-color: var(--warn); }
+.status-card--danger { border-color: var(--danger); }
+
+.status-card__days {
+  margin: 0;
+  font-size: var(--text-hero);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+.status-card__empty {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.status-card__label {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--weight-bold);
+}
+
+.status-card--ok .status-card__label { color: var(--ok); }
+.status-card--warn .status-card__label { color: var(--warn); }
+.status-card--danger .status-card__label { color: var(--danger); }
+
+.status-card__next {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
