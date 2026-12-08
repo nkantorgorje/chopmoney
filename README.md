@@ -31,14 +31,16 @@ Version 1 does not move real money or link to MoMo or banks. All transactions ar
 | Data | `db.json` |
 | Tests | Vitest, ESLint |
 
-Do not upgrade json-server. Version 1.0 beta behaves differently and will break the app.
+`json-server` is pinned to exactly `0.17.4`, and `json-server-auth` is pinned too.
+
+> **Warning:** keep json-server at exactly 0.17.4. Do not run `npm i json-server` or `npm audit fix --force`. Both could break the API. Install with `npm ci`.
 
 ## Setup
 
 ### You need
 
 - Git
-- Node.js and npm (**TODO:** confirm the Node version)
+- Node.js 24 (CI runs on Node 24) and npm. Check yours with `node -v`.
 
 ### Install
 
@@ -51,7 +53,13 @@ npm ci
 
 ### Configure
 
-Create a file named `.env.local` in the project folder:
+Copy the example file to `.env.local`:
+
+```bash
+cp .env.example .env.local        # Windows (cmd): copy .env.example .env.local
+```
+
+It should contain:
 
 ```
 VITE_API_URL=http://localhost:3001
@@ -80,17 +88,40 @@ Open the address that Vite prints (usually http://localhost:5173).
 3. Restart the front end with `npm run dev -- --host`, with the API still running.
 4. On the phone, open `http://<laptop-ip>:5173`.
 
-**TODO:** confirm that `npm run api` accepts connections from other devices.
+`npm run api` accepts connections from other devices, because the API binds to `0.0.0.0` in the current `server.js`. Keep that binding when the real `server.js` lands.
 
 ## Demo accounts
 
 **TODO:** add the seeded student and admin logins. Use demo passwords only.
 
+## Security
+
+`json-server-auth` is a teaching-level security layer for a course project with no real money or data. `npm audit` may report vulnerabilities in its dependencies. The team is keeping the pinned versions and not forcing a fix.
+
+Mitigations:
+
+- A strong `JWT_SECRET_KEY` set on Render
+- Login tokens that expire after 1 hour
+
+`json-server-auth` does not read `JWT_SECRET_KEY` from the environment by itself; its key is hard-coded as `json-server-auth-123456`. If `server.js` does not apply the variable, setting it on Render does nothing.
+
+**For Frimpong's `server.js`.** This project is an ES module (`"type": "module"`), so use `import`, not `require`. Add this near the other imports:
+
+```js
+import constants from 'json-server-auth/dist/constants.js'
+
+if (process.env.JWT_SECRET_KEY) {
+  constants.JWT_SECRET_KEY = process.env.JWT_SECRET_KEY
+}
+```
+
+**Not yet tested in the team's `server.js`.** Once it is added, check that a token signed with the old public key is rejected (401).
+
 ## Tests
 
 ```bash
-npm test        # TODO: confirm script name
-npm run lint    # TODO: confirm script name
+npm test
+npm run lint
 ```
 
 ## Project structure
@@ -124,6 +155,13 @@ The Render copy resets to the seed data whenever it redeploys or restarts.
 **TODO:** add problems found during setup testing, with their fixes.
 
 ## Contributing
+
+`main` and `dev` are protected:
+
+- Open a pull request into `dev`
+- One approval is required
+- The `lint-and-test` check must pass
+- No direct pushes
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
