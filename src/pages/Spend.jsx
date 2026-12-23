@@ -1,70 +1,351 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
+import ProgressBar from '../components/ProgressBar'
+import { createBudget, fetchBudgets, updateBudget } from '../api/budgets'
+import { createTransaction, fetchTransactions } from '../api/transactions'
+import { useAuth } from '../hooks/useAuth'
+import { DEFAULT_CATEGORIES } from '../lib/categories'
+import { formatMoney, todayISO } from '../lib/format'
+
+function toPesewas(value) {
+  return Math.round(Number(value) * 100)
+}
 
 export default function Spend() {
+  const { user } = useAuth()
+  const [budgets, setBudgets] = useState([])
+  const [transactions, setTransactions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [limitDrafts, setLimitDrafts] = useState({})
+  const [savingCategory, setSavingCategory] = useState('')
+  const [expense, setExpense] = useState({
+    amount: '',
+    category: DEFAULT_CATEGORIES[0],
+    note: '',
+    date: todayISO(),
+  })
+  const [expenseError, setExpenseError] = useState('')
+  const [expenseBusy, setExpenseBusy] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      setLoading(true)
+      setLoadError('')
+      try {
+        const [budgetRows, txRows] = await Promise.all([
+          fetchBudgets(user.id),
+          fetchTransactions(user.id),
+        ])
+        if (cancelled) return
+        setBudgets(Array.isArray(budgetRows) ? budgetRows : [])
+        setTransactions(Array.isArray(txRows) ? txRows : [])
+      } catch (error) {
+        if (!cancelled) setLoadError(error.message || 'Could not load spending data.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    if (user?.id) load()
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  const spentByCategory = useMemo(() => {
+    const totals = {}
+    for (const tx of transactions) {
+      if (!tx?.category) continue
+      totals[tx.category] = (totals[tx.category] || 0) + Number(tx.amount || 0)
+    }
+    return totals
+  }, [transactions])
+
+  const rows = useMemo(() => {
+    return DEFAULT_CATEGORIES.map((category) => {
+      const budget = budgets.find((item) => item.category === category)
+      const limit = Number(budget?.limit || 0)
+      const spent = Number(spentByCategory[category] || 0)
+      const ratio = limit > 0 ? spent / limit : 0
+      return { category, budget, limit, spent, ratio }
+    })
+  }, [budgets, spentByCategory])
+
+  const alerts = rows.filter((row) => row.limit > 0 && row.ratio >= 0.8)
+
+  async function saveLimit(category) {
+    const draft = limitDrafts[category]
+    const value = Number(draft)
+    if (!draft || !Number.isFinite(value) || value <= 0) return
+    setSavingCategory(category)
+    try {
+      const limit = toPesewas(value)
+      const existing = budgets.find((item) => item.category === category)
+      const saved = existing
+        ? await updateBudget(existing.id, { limit })
+        : await createBudget({ userId: user.id, category, limit })
+      setBudgets((current) => {
+        const rest = current.filter((item) => item.category !== category)
+        return [...rest, saved]
+      })
+      setLimitDrafts((current) => ({ ...current, [category]: '' }))
+    } catch (error) {
+      setLoadError(error.message || 'Could not save limit.')
+    } finally {
+      setSavingCategory('')
+    }
+  }
+
+  async function handleAddExpense(event) {
+    event.preventDefault()
+    setExpenseError('')
+    const value = Number(expense.amount)
+    if (!expense.amount || !Number.isFinite(value) || value <= 0) {
+      setExpenseError('Enter an amount greater than zero.')
+      return
+    }
+    if (!expense.category) {
+      setExpenseError('Choose a category.')
+      return
+    }
+    setExpenseBusy(true)
+    try {
+      const saved = await createTransaction({
+        userId: user.id,
+        amount: toPesewas(value),
+        category: expense.category,
+        note: expense.note.trim(),
+        date: expense.date || todayISO(),
+        method: 'Cash',
+      })
+      setTransactions((current) => [saved, ...current])
+      setExpense({ amount: '', category: expense.category, note: '', date: todayISO() })
+    } catch (error) {
+      setExpenseError(error.message || 'Could not save expense.')
+    } finally {
+      setExpenseBusy(false)
+    }
+  }
+
+  const totalSpent = transactions.reduce((sum, tx) => sum + Number(tx.amount || 0), 0)
+
   return (
     <div className="page">
       <header className="page-head">
         <div>
           <p className="eyebrow">Spend</p>
           <h1>Spending</h1>
-          <p className="page-sub">Every MoMo, cash and one-off expense in one place.</p>
+          <p className="page-sub">Set limits per category and get alerts before money runs out.</p>
         </div>
-        <Link to="/spend" className="btn btn--primary">
-          <Icon name="plus" size={20} />
-          Add expense
-        </Link>
       </header>
 
-      <div className="grid-2">
-        <section className="card" aria-labelledby="spend-list-title">
+      {loadError && <p className="form-alert" role="alert">{loadError}</p>}
+
+      {alerts.length > 0 && (
+        <section className="card" aria-labelledby="budget-alerts-title">
           <div className="card-head">
             <div>
-              <h2 id="spend-list-title">Recent activity</h2>
-              <p>Newest first, grouped by the day you spent it.</p>
+              <p className="eyebrow">Alerts</p>
+              <h2 id="budget-alerts-title">Budget alerts</h2>
+              <p>In-app alerts when a category reaches 80% or 100% of its limit.</p>
             </div>
             <span className="card-icon" aria-hidden="true">
-              <Icon name="receipt" size={22} />
+              <Icon name="alert" size={22} />
             </span>
           </div>
+          <div className="budget-alerts">
+            {alerts.map((row) => {
+              const danger = row.ratio >= 1
+              return (
+                <p
+                  key={row.category}
+                  className={`budget-alert ${danger ? 'budget-alert--danger' : 'budget-alert--warn'}`}
+                  role="status"
+                >
+                  <strong>{row.category}:</strong>{' '}
+                  {danger
+                    ? `You have reached 100% of your limit (${formatMoney(row.spent, { withSymbol: true })} of ${formatMoney(row.limit, { withSymbol: true })}).`
+                    : `You have reached ${Math.min(100, Math.round(row.ratio * 100))}% of your limit (${formatMoney(row.spent, { withSymbol: true })} of ${formatMoney(row.limit, { withSymbol: true })}).`}
+                </p>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="grid-2">
+        <section className="card" aria-labelledby="limits-title">
+          <div className="card-head">
+            <div>
+              <h2 id="limits-title">Category limits</h2>
+              <p>Set a spending limit for each category. Alerts show at 80% and 100%.</p>
+            </div>
+            <span className="card-icon" aria-hidden="true">
+              <Icon name="wallet" size={22} />
+            </span>
+          </div>
+
+          {loading ? (
+            <p className="card-note">Loading limits…</p>
+          ) : (
+            <div className="budget-list">
+              {rows.map((row) => (
+                <div key={row.category} className="budget-row">
+                  <div className="budget-row__head">
+                    <div>
+                      <p className="budget-row__name">{row.category}</p>
+                      <p className="budget-row__meta">
+                        {row.limit > 0
+                          ? `${formatMoney(row.spent, { withSymbol: true })} spent of ${formatMoney(row.limit, { withSymbol: true })}`
+                          : 'No limit set'}
+                      </p>
+                    </div>
+                    {row.limit > 0 && (
+                      <span className={`badge ${row.ratio >= 1 ? 'badge--danger' : row.ratio >= 0.8 ? 'badge--warn' : 'badge--ok'}`}>
+                        {Math.min(100, Math.round(row.ratio * 100))}%
+                      </span>
+                    )}
+                  </div>
+
+                  {row.limit > 0 && (
+                    <ProgressBar
+                      value={row.spent}
+                      max={row.limit}
+                      label={`${row.category} limit`}
+                    />
+                  )}
+
+                  <div className="budget-row__actions">
+                    <label className="field budget-row__field">
+                      <span className="sr-only">Limit for {row.category}</span>
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        inputMode="decimal"
+                        placeholder={row.limit > 0 ? `Update (GH₵ ${(row.limit / 100).toFixed(2)})` : 'Limit (GH₵)'}
+                        value={limitDrafts[row.category] ?? ''}
+                        onChange={(e) => setLimitDrafts((current) => ({ ...current, [row.category]: e.target.value }))}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => saveLimit(row.category)}
+                      disabled={savingCategory === row.category}
+                    >
+                      {savingCategory === row.category ? 'Saving…' : row.limit > 0 ? 'Update' : 'Set limit'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="card" aria-labelledby="add-expense-title">
+          <div className="card-head">
+            <div>
+              <h2 id="add-expense-title">Add expense</h2>
+              <p>Log spending to track your limits in real time.</p>
+            </div>
+            <span className="card-icon" aria-hidden="true">
+              <Icon name="plus" size={22} />
+            </span>
+          </div>
+
+          <form className="form-grid" onSubmit={handleAddExpense}>
+            {expenseError && <p className="form-alert" role="alert">{expenseError}</p>}
+            <AmountInput
+              label="Amount"
+              value={expense.amount}
+              onChange={(value) => setExpense((current) => ({ ...current, amount: value }))}
+            />
+            <label className="field">
+              Category
+              <select
+                value={expense.category}
+                onChange={(e) => setExpense((current) => ({ ...current, category: e.target.value }))}
+              >
+                {DEFAULT_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Date
+              <input
+                type="date"
+                value={expense.date}
+                max={todayISO()}
+                onChange={(e) => setExpense((current) => ({ ...current, date: e.target.value }))}
+              />
+            </label>
+            <label className="field">
+              Note (optional)
+              <input
+                type="text"
+                value={expense.note}
+                onChange={(e) => setExpense((current) => ({ ...current, note: e.target.value }))}
+                placeholder="e.g. waakye"
+                maxLength={80}
+              />
+            </label>
+            <button type="submit" className="btn btn--primary" disabled={expenseBusy}>
+              <Icon name="plus" size={20} />
+              {expenseBusy ? 'Saving…' : 'Add expense'}
+            </button>
+          </form>
+
+          <div className="spend-summary">
+            <h3>This allowance</h3>
+            <dl className="detail-list">
+              <div>
+                <dt>Spent so far</dt>
+                <dd>{formatMoney(totalSpent, { withSymbol: true })}</dd>
+              </div>
+              <div>
+                <dt>Transactions</dt>
+                <dd>{transactions.length}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <section className="card" aria-labelledby="recent-title">
+        <div className="card-head">
+          <div>
+            <h2 id="recent-title">Recent activity</h2>
+            <p>Your latest expenses.</p>
+          </div>
+          <span className="card-icon" aria-hidden="true">
+            <Icon name="receipt" size={22} />
+          </span>
+        </div>
+        {transactions.length === 0 ? (
           <EmptyState
             icon="receipt"
             title="No spending yet"
-            description="When you log an expense, it shows here with its category, method and MoMo fee."
-            action={
-              <Link to="/spend" className="btn btn--primary">
-                Log your first expense
-              </Link>
-            }
+            description="Log an expense to see spending here and trigger budget alerts."
           />
-        </section>
-
-        <section className="card" aria-labelledby="spend-summary-title">
-          <h2 id="spend-summary-title">This allowance</h2>
-          <dl className="detail-list">
-            <div>
-              <dt>Allowance received</dt>
-              <dd>—</dd>
-            </div>
-            <div>
-              <dt>Spent so far</dt>
-              <dd>—</dd>
-            </div>
-            <div>
-              <dt>Balance left</dt>
-              <dd>—</dd>
-            </div>
-            <div>
-              <dt>Safe to spend today</dt>
-              <dd>—</dd>
-            </div>
-          </dl>
-          <p className="card-note">
-            These figures fill in as soon as your allowance and first expense are saved.
-          </p>
-        </section>
-      </div>
+        ) : (
+          <ul className="tx-list">
+            {transactions.slice(0, 10).map((tx) => (
+              <li key={tx.id} className="tx-item">
+                <div>
+                  <p className="tx-item__name">{tx.category}</p>
+                  <p className="tx-item__meta">{tx.note || tx.method || 'Expense'} · {tx.date}</p>
+                </div>
+                <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }
