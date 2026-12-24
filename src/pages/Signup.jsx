@@ -12,6 +12,7 @@ export default function Signup() {
     name: '',
     email: '',
     campus: '',
+    campusOther: '',
     password: '',
     confirm: '',
   })
@@ -39,12 +40,17 @@ export default function Signup() {
     }
 
     setBusy(true)
+    const campus =
+      form.campus === 'Other campus'
+        ? form.campusOther.trim() || 'Other campus'
+        : form.campus
+
     try {
       await signUp(
         {
           name: form.name.trim(),
           email: form.email.trim(),
-          campus: form.campus,
+          campus,
           password: form.password,
         },
         { remember },
@@ -128,6 +134,27 @@ export default function Signup() {
             </select>
           </span>
         </label>
+
+        {form.campus === 'Other campus' && (
+          <label className="auth-field" htmlFor="signup-campus-other">
+            <span className="auth-field__label">Campus name (optional)</span>
+            <span className="auth-input-wrap">
+              <Icon name="building" size={18} />
+              <input
+                id="signup-campus-other"
+                className="auth-input"
+                name="campusOther"
+                type="text"
+                autoComplete="organization"
+                placeholder="Type your campus name"
+                value={form.campusOther}
+                onChange={(event) => update('campusOther', event.target.value)}
+                maxLength={80}
+              />
+            </span>
+            <span className="auth-hint">Optional. Helps keep campus totals accurate.</span>
+          </label>
+        )}
 
         <label className="auth-field" htmlFor="signup-password">
           <span className="auth-field__label">Password</span>

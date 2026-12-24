@@ -79,10 +79,56 @@
 .app-header__avatar {
   border: 2px solid transparent;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-primary) 28%, transparent);
+  cursor: pointer;
+  font: inherit;
 }
 
 .app-header__avatar[aria-current='page'] {
   border-color: var(--on-primary);
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(280px, calc(100vw - 2rem));
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  z-index: 50;
+}
+
+.account-menu__name {
+  color: var(--text);
+  font-weight: var(--weight-bold);
+  font-size: 1rem;
+  margin: 0;
+}
+
+.account-menu__meta {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  word-break: break-word;
+}
+
+.account-menu__actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.account-menu__link,
+.account-menu__signout {
+  width: 100%;
+  justify-content: center;
 }
 
 .app-body {

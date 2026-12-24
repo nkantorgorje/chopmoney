@@ -9,6 +9,12 @@ import { useAuth } from '../hooks/useAuth'
 import { CAMPUSES } from '../lib/campuses'
 import { addDaysISO, formatDate, formatMoney, todayISO } from '../lib/format'
 
+function initialCampus(value) {
+  if (!value) return { campus: '', campusOther: '' }
+  if (CAMPUSES.includes(value)) return { campus: value, campusOther: '' }
+  return { campus: 'Other campus', campusOther: value }
+}
+
 export default function Onboarding() {
   const { user, setSession } = useAuth()
   const navigate = useNavigate()
@@ -16,7 +22,9 @@ export default function Onboarding() {
   const [step, setStep] = useState(1)
   const [amount, setAmount] = useState('')
   const [nextExpectedOn, setNextExpectedOn] = useState(addDaysISO(14))
-  const [campus, setCampus] = useState(user?.campus || '')
+  const initial = initialCampus(user?.campus)
+  const [campus, setCampus] = useState(initial.campus)
+  const [campusOther, setCampusOther] = useState(initial.campusOther)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -70,6 +78,9 @@ export default function Onboarding() {
       return
     }
 
+    const campusValue =
+      campus === 'Other campus' ? campusOther.trim() || 'Other campus' : campus
+
     setBusy(true)
     const value = Number(amount)
     const pesewas = Math.round(value * 100)
@@ -84,10 +95,10 @@ export default function Onboarding() {
       })
 
       // Campus is a profile detail, so a rejected patch must not undo the allowance.
-      await patchUser(user.id, { campus }).catch(() => null)
+      await patchUser(user.id, { campus: campusValue }).catch(() => null)
 
       setSession({
-        campus,
+        campus: campusValue,
         onboarded: true,
         allowance: {
           id: allowance?.id,
@@ -240,6 +251,27 @@ export default function Onboarding() {
                 <span className="auth-hint auth-hint--error">{errors.campus}</span>
               )}
             </label>
+
+            {campus === 'Other campus' && (
+              <label className="auth-field" htmlFor="onboarding-campus-other">
+                <span className="auth-field__label">Campus name (optional)</span>
+                <span className="auth-input-wrap">
+                  <Icon name="building" size={18} />
+                  <input
+                    id="onboarding-campus-other"
+                    className="auth-input"
+                    name="campusOther"
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Type your campus name"
+                    value={campusOther}
+                    onChange={(event) => setCampusOther(event.target.value)}
+                    maxLength={80}
+                  />
+                </span>
+                <span className="auth-hint">Optional. Helps keep campus totals accurate.</span>
+              </label>
+            )}
 
             <p className="auth-setup-note">
               <Icon name="shield" size={18} />

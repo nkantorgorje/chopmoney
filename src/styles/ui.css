@@ -206,6 +206,11 @@
   color: var(--warn);
 }
 
+.badge--danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
 .avatar {
   display: grid;
   place-items: center;
