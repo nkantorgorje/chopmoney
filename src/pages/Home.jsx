@@ -5,8 +5,23 @@ import Icon from '../components/Icon'
 import { fetchFees, fetchJars } from '../api/holdings'
 import { fetchTransactions } from '../api/transactions'
 import { useAuth } from '../hooks/useAuth'
-import { allowanceCountdown, formatDate, formatMoney } from '../lib/format'
-import { calculateMoney, calculateReserved } from '../lib/money'
+import { allowanceCountdown, formatDate, formatMoney, todayISO } from '../lib/format'
+import { homeSummary } from '../lib/money'
+
+/* dev's money.js reports green/amber/red with tick/warning/alert icons;
+   Home's surface-based status colours use ok/warn/danger tones. */
+const TONE = { green: 'ok', amber: 'warn', red: 'danger' }
+const STATUS_ICON = { tick: 'check', warning: 'alert', alert: 'runningOut' }
+
+function normalizeTransaction(tx) {
+  const kind =
+    tx.kind ||
+    (tx.type === 'income' ? 'income' : null) ||
+    (tx.feeId ? 'fee' : null) ||
+    (tx.jarId ? 'jar' : null) ||
+    'expense'
+  return { ...tx, kind, refId: tx.refId ?? tx.feeId ?? tx.jarId }
+}
 
 const QUICK_LINKS = [
   { to: '/spend', label: 'Add expense', icon: 'plus' },
@@ -58,11 +73,22 @@ export default function Home() {
     }
   }, [user?.id])
 
-  const reserved = calculateReserved({ fees, jars, transactions, allowance })
-  const money = calculateMoney({ allowance, transactions, reserved })
-  const status = money.statusMeta
-  const hasDays = money.daysLeft !== null
-  const trackPercent = Math.min(100, Math.round((money.ratio ?? 0) * 100))
+  const money = allowance
+    ? homeSummary({
+        allowance,
+        transactions: transactions.map(normalizeTransaction),
+        fees,
+        jars,
+        today: todayISO(),
+      })
+    : null
+  const tone = TONE[money?.status.level || 'green']
+  const status = money?.status || { icon: 'tick', label: 'On track' }
+  const statusIcon = STATUS_ICON[status.icon] || 'check'
+  const hasDays = money !== null && money.daysLeft !== null
+  const effectiveDays = money?.daysToNext > 0 ? money.daysToNext : 7
+  const ratio = money === null || hasDays === false ? 1 : money.daysLeft / effectiveDays
+  const trackPercent = Math.min(100, Math.round(ratio * 100))
 
   return (
     <div className="page home">
@@ -88,11 +114,11 @@ export default function Home() {
       )}
 
       <div className="grid-2">
-        <section className={`card status-hero status-hero--${money.status}`} aria-labelledby="days-title">
+        <section className={`card status-hero status-hero--${tone}`} aria-labelledby="days-title">
           <div className="status-hero__top">
             <p className="eyebrow">Days until broke</p>
-            <span className={`badge badge--${money.status}`}>
-              <Icon name={status.icon} size={16} />
+            <span className={`badge badge--${tone}`}>
+              <Icon name={statusIcon} size={16} />
               {status.label}
             </span>
           </div>
@@ -102,9 +128,9 @@ export default function Home() {
           <p className="status-hero__text">
             {!hasDays
               ? 'Log your first MoMo or cash expense and your countdown starts right away.'
-              : money.late
+              : money?.allowanceLate
                 ? 'Your allowance is late. Update the expected date.'
-                : `Next allowance in ${plural(money.daysToNext, 'day')} · ${formatMoney(money.dailyBurn, { withSymbol: true })} average spend per day`}
+                : `Next allowance in ${plural(money?.daysToNext ?? 7, 'day')} · ${formatMoney(money?.dailyBurn, { withSymbol: true })} average spend per day`}
           </p>
           <div className="status-hero__track" aria-hidden="true">
             <span style={{ width: `${trackPercent}%` }} />
@@ -115,29 +141,29 @@ export default function Home() {
           </Link>
         </section>
 
-        <section className={`card safe-card safe-card--${money.status}`} aria-labelledby="safe-title">
+        <section className={`card safe-card safe-card--${tone}`} aria-labelledby="safe-title">
           <div className="card-head">
             <div>
               <p className="eyebrow">Safe to spend today</p>
               <h2 id="safe-title">Your daily limit</h2>
             </div>
-            <span className={`card-icon card-icon--${money.status}`} aria-hidden="true">
-              <Icon name={status.icon} size={22} />
+            <span className={`card-icon card-icon--${tone}`} aria-hidden="true">
+              <Icon name={statusIcon} size={22} />
             </span>
           </div>
 
-          <p className="safe-card__amount">{formatMoney(money.safeToday, { withSymbol: true })}</p>
-          <p className={`safe-card__status safe-card__status--${money.status}`}>
-            <Icon name={status.icon} size={18} />
+          <p className="safe-card__amount">{formatMoney(money?.safeToday, { withSymbol: true })}</p>
+          <p className={`safe-card__status safe-card__status--${tone}`}>
+            <Icon name={statusIcon} size={18} />
             <span>{status.label}</span>
           </p>
           <p className="card-note">
-            {money.late
+            {money?.allowanceLate
               ? 'Your allowance is late. Using 7 days until you update the expected date.'
               : allowance
-                ? `Balance ${formatMoney(money.balance, { withSymbol: true })}${
-                    money.reserved > 0 ? ` minus ${formatMoney(money.reserved, { withSymbol: true })} reserved` : ''
-                  }, spread over ${plural(money.daysToNext ?? 7, 'day')} until your next allowance.`
+                ? `Balance ${formatMoney(money?.balance, { withSymbol: true })}${
+                    money && money.reserved > 0 ? ` minus ${formatMoney(money.reserved, { withSymbol: true })} reserved` : ''
+                  }, spread over ${plural(money?.daysToNext ?? 7, 'day')} until your next allowance.`
                 : 'Set your allowance to see what you can safely spend today.'}
           </p>
           {!allowance && (
