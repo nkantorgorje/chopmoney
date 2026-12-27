@@ -1,8 +1,12 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
+import { fetchFees, fetchJars } from '../api/holdings'
+import { fetchTransactions } from '../api/transactions'
 import { useAuth } from '../hooks/useAuth'
 import { allowanceCountdown, formatDate, formatMoney } from '../lib/format'
+import { calculateMoney, calculateReserved } from '../lib/money'
 
 const QUICK_LINKS = [
   { to: '/spend', label: 'Add expense', icon: 'plus' },
@@ -10,6 +14,10 @@ const QUICK_LINKS = [
   { to: '/groups', label: 'Split a bill', icon: 'users' },
   { to: '/more', label: 'Your account', icon: 'more' },
 ]
+
+function plural(count, singular) {
+  return `${count} ${count === 1 ? singular : singular + 's'}`
+}
 
 export default function Home() {
   const { user } = useAuth()
@@ -21,6 +29,40 @@ export default function Home() {
     day: 'numeric',
     month: 'long',
   })
+  const [transactions, setTransactions] = useState([])
+  const [fees, setFees] = useState([])
+  const [jars, setJars] = useState([])
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    if (!user?.id) return undefined
+
+    Promise.all([
+      fetchTransactions(user.id),
+      fetchFees(user.id).catch(() => []),
+      fetchJars(user.id).catch(() => []),
+    ])
+      .then(([txRows, feeRows, jarRows]) => {
+        if (cancelled) return
+        setTransactions(Array.isArray(txRows) ? txRows : [])
+        setFees(Array.isArray(feeRows) ? feeRows : [])
+        setJars(Array.isArray(jarRows) ? jarRows : [])
+      })
+      .catch((error) => {
+        if (!cancelled) setLoadError(error.message || 'Could not load your spending.')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  const reserved = calculateReserved({ fees, jars, transactions, allowance })
+  const money = calculateMoney({ allowance, transactions, reserved })
+  const status = money.statusMeta
+  const hasDays = money.daysLeft !== null
+  const trackPercent = Math.min(100, Math.round((money.ratio ?? 0) * 100))
 
   return (
     <div className="page home">
@@ -39,27 +81,75 @@ export default function Home() {
         </Link>
       </header>
 
+      {loadError && (
+        <p className="form-alert" role="alert">
+          {loadError}
+        </p>
+      )}
+
       <div className="grid-2">
-        <section className="card status-hero" aria-labelledby="days-title">
+        <section className={`card status-hero status-hero--${money.status}`} aria-labelledby="days-title">
           <div className="status-hero__top">
             <p className="eyebrow">Days until broke</p>
-            <span className="badge">No spending yet</span>
+            <span className={`badge badge--${money.status}`}>
+              <Icon name={status.icon} size={16} />
+              {status.label}
+            </span>
           </div>
-          <p className="status-hero__number" id="days-title">
-            —
+          <p className={`status-hero__number${hasDays ? '' : ' status-hero__number--empty'}`} id="days-title">
+            {hasDays ? plural(money.daysLeft, 'day') + ' left' : 'Not enough spending yet'}
           </p>
           <p className="status-hero__text">
-            Log your first MoMo or cash expense and your countdown starts right away.
+            {!hasDays
+              ? 'Log your first MoMo or cash expense and your countdown starts right away.'
+              : money.late
+                ? 'Your allowance is late. Update the expected date.'
+                : `Next allowance in ${plural(money.daysToNext, 'day')} · ${formatMoney(money.dailyBurn, { withSymbol: true })} average spend per day`}
           </p>
           <div className="status-hero__track" aria-hidden="true">
-            <span style={{ width: '0%' }} />
+            <span style={{ width: `${trackPercent}%` }} />
           </div>
-          <Link to="/spend" className="btn btn--light status-hero__action">
+          <Link to="/spend" className="btn btn--primary status-hero__action">
             Log spending
             <Icon name="arrow" size={20} />
           </Link>
         </section>
 
+        <section className={`card safe-card safe-card--${money.status}`} aria-labelledby="safe-title">
+          <div className="card-head">
+            <div>
+              <p className="eyebrow">Safe to spend today</p>
+              <h2 id="safe-title">Your daily limit</h2>
+            </div>
+            <span className={`card-icon card-icon--${money.status}`} aria-hidden="true">
+              <Icon name={status.icon} size={22} />
+            </span>
+          </div>
+
+          <p className="safe-card__amount">{formatMoney(money.safeToday, { withSymbol: true })}</p>
+          <p className={`safe-card__status safe-card__status--${money.status}`}>
+            <Icon name={status.icon} size={18} />
+            <span>{status.label}</span>
+          </p>
+          <p className="card-note">
+            {money.late
+              ? 'Your allowance is late. Using 7 days until you update the expected date.'
+              : allowance
+                ? `Balance ${formatMoney(money.balance, { withSymbol: true })}${
+                    money.reserved > 0 ? ` minus ${formatMoney(money.reserved, { withSymbol: true })} reserved` : ''
+                  }, spread over ${plural(money.daysToNext ?? 7, 'day')} until your next allowance.`
+                : 'Set your allowance to see what you can safely spend today.'}
+          </p>
+          {!allowance && (
+            <Link to="/more" className="text-link">
+              Set your allowance
+              <Icon name="arrow" size={16} />
+            </Link>
+          )}
+        </section>
+      </div>
+
+      <div className="grid-2">
         <section className="card" aria-labelledby="next-allowance-title">
           <div className="card-head">
             <div>
@@ -122,30 +212,44 @@ export default function Home() {
             </div>
           </dl>
         </section>
-      </div>
 
-      <section className="card" aria-labelledby="recent-title">
-        <div className="card-head">
-          <div>
-            <h2 id="recent-title">Recent spending</h2>
-            <p>Your latest transactions will appear here.</p>
-          </div>
-          <Link to="/spend" className="text-link">
-            See all
-            <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-        <EmptyState
-          icon="receipt"
-          title="No spending yet"
-          description="Log a MoMo or cash expense to start tracking where your money goes."
-          action={
-            <Link to="/spend" className="btn btn--primary">
-              Add expense
+        <section className="card" aria-labelledby="recent-title">
+          <div className="card-head">
+            <div>
+              <h2 id="recent-title">Recent spending</h2>
+              <p>Your latest transactions.</p>
+            </div>
+            <Link to="/spend" className="text-link">
+              See all
+              <Icon name="arrow" size={16} />
             </Link>
-          }
-        />
-      </section>
+          </div>
+          {transactions.length === 0 ? (
+            <EmptyState
+              icon="receipt"
+              title="No spending yet"
+              description="Log a MoMo or cash expense to start tracking where your money goes."
+              action={
+                <Link to="/spend" className="btn btn--primary">
+                  Add expense
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="tx-list">
+              {transactions.slice(0, 4).map((tx) => (
+                <li key={tx.id} className="tx-item">
+                  <div>
+                    <p className="tx-item__name">{tx.category || 'Expense'}</p>
+                    <p className="tx-item__meta">{tx.note || tx.method || 'Spending'} · {tx.date}</p>
+                  </div>
+                  <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       <div className="grid-2">
         <section className="card" aria-labelledby="quick-actions-title">
