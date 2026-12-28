@@ -24,6 +24,7 @@ export default function Spend() {
   const [expense, setExpense] = useState({
     amount: '',
     category: DEFAULT_CATEGORIES[0],
+    method: 'Cash',
     note: '',
     date: todayISO(),
   })
@@ -119,10 +120,16 @@ export default function Spend() {
         category: expense.category,
         note: expense.note.trim(),
         date: expense.date || todayISO(),
-        method: 'Cash',
+        method: expense.method,
       })
       setTransactions((current) => [saved, ...current])
-      setExpense({ amount: '', category: expense.category, note: '', date: todayISO() })
+      setExpense({
+  amount: '',
+  category: expense.category,
+  method: expense.method,
+  note: '',
+  date: todayISO(),
+})
     } catch (error) {
       setExpenseError(error.message || 'Could not save expense.')
     } finally {
@@ -276,15 +283,30 @@ export default function Spend() {
               </select>
             </label>
             <label className="field">
-              Date
-              <input
-                type="date"
-                value={expense.date}
-                max={todayISO()}
-                onChange={(e) => setExpense((current) => ({ ...current, date: e.target.value }))}
-              />
-            </label>
-            <label className="field">
+  Payment method
+  <select
+    value={expense.method}
+    onChange={(e) =>
+      setExpense((current) => ({ ...current, method: e.target.value }))
+    }
+  >
+    <option value="Cash">Cash</option>
+    <option value="MoMo">Mobile Money (MoMo)</option>
+  </select>
+</label>
+
+<label className="field">
+  Date
+  <input
+    type="date"
+    value={expense.date}
+    max={todayISO()}
+    onChange={(e) =>
+      setExpense((current) => ({ ...current, date: e.target.value }))
+    }
+  />
+</label>
+     <label className="field">
               Note (optional)
               <input
                 type="text"
