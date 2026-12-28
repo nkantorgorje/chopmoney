@@ -19,6 +19,7 @@ import Onboarding from './pages/Onboarding'
 import Save from './pages/Save'
 import Signup from './pages/Signup'
 import Spend from './pages/Spend'
+import Trends from './pages/Trends'
 import './pages/pages.css'
 
 export default function App() {
@@ -56,6 +57,7 @@ export default function App() {
             <Route element={<RequireOnboarded />}>
               <Route path="/" element={<Home />} />
               <Route path="/spend" element={<Spend />} />
+              <Route path="/spend/trends" element={<Trends />} />
               <Route path="/momo-fees" element={<MomoFees />} />
               <Route path="/save" element={<Save />} />
               <Route path="/groups" element={<Groups />} />

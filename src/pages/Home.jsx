@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { fetchTransactions } from '../api/transactions'
+import { fetchLatestAllowance } from '../api/allowances'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
@@ -8,6 +9,7 @@ import { allowanceCountdown, formatDate, formatMoney, todayISO } from '../lib/fo
 import { homeSummary } from '../lib/money'
 
 const QUICK_LINKS = [
+  { to: '/spend/trends', label: 'Spending trends', icon: 'spend' },
   { to: '/momo-fees', label: 'MoMo fee calculator', icon: 'spend' },
   { to: '/spend', label: 'Add expense', icon: 'plus' },
   { to: '/save', label: 'Save to a jar', icon: 'jar' },
@@ -17,14 +19,18 @@ const QUICK_LINKS = [
 
 export default function Home() {
   const { user } = useAuth()
-  const allowance = user?.allowance
+  const [allowance, setAllowance] = useState(user?.allowance || null)
   const [transactions, setTransactions] = useState([])
   const [loadError, setLoadError] = useState('')
   useEffect(() => {
     let active = true
     if (user?.id) {
-      fetchTransactions(user.id).then((rows) => {
-        if (active) { setTransactions(Array.isArray(rows) ? rows : []); setLoadError('') }
+      Promise.all([fetchLatestAllowance(user.id), fetchTransactions(user.id)]).then(([latest, rows]) => {
+        if (active) {
+          setAllowance(latest)
+          setTransactions(Array.isArray(rows) ? rows : [])
+          setLoadError('')
+        }
       }).catch((error) => { if (active) setLoadError(error.message) })
     }
     return () => { active = false }

@@ -1,8 +1,39 @@
 {
-  "users": [],
-  "categories": [],
-  "allowances": [],
-  "budgets": [],
-  "transactions": [],
-  "momoRates": []
+  "users": [
+    { "id": 1, "name": "Ama Demo", "campus": "KNUST" },
+    { "id": 2, "name": "Kojo Demo", "campus": "KNUST" }
+  ],
+  "categories": [
+    { "id": 1, "name": "Food" },
+    { "id": 2, "name": "Transport" },
+    { "id": 3, "name": "Data & airtime" },
+    { "id": 4, "name": "Books & supplies" },
+    { "id": 5, "name": "Rent & hostel" },
+    { "id": 6, "name": "Personal care" },
+    { "id": 7, "name": "Other" }
+  ],
+  "allowances": [
+    { "id": 1, "userId": 1, "amount": 50000, "receivedOn": "2026-12-28", "nextExpectedOn": "2027-01-11" },
+    { "id": 2, "userId": 2, "amount": 40000, "receivedOn": "2026-12-28", "nextExpectedOn": "2027-01-11" }
+  ],
+  "budgets": [
+    { "id": 1, "userId": 1, "category": "Food", "limit": 15000 },
+    { "id": 2, "userId": 1, "category": "Transport", "limit": 8000 },
+    { "id": 3, "userId": 2, "category": "Food", "limit": 12000 }
+  ],
+  "transactions": [
+    { "id": 1, "userId": 1, "kind": "expense", "amount": 2500, "category": "Food", "note": "Lunch", "date": "2026-12-28", "method": "Cash", "momoFee": 0 },
+    { "id": 2, "userId": 1, "kind": "expense", "amount": 1500, "category": "Transport", "note": "Campus trip", "date": "2026-12-28", "method": "Cash", "momoFee": 0 },
+    { "id": 3, "userId": 2, "kind": "expense", "amount": 1800, "category": "Food", "note": "Lunch", "date": "2026-12-28", "method": "Cash", "momoFee": 0 }
+  ],
+  "momoRates": [
+    { "id": 1, "provider": "Demo MoMo", "txType": "send", "minAmount": 100, "maxAmount": 10000, "percentBp": 100, "flat": 0, "cap": null, "illustrative": true },
+    { "id": 2, "provider": "Demo MoMo", "txType": "send", "minAmount": 10001, "maxAmount": 100000, "percentBp": 150, "flat": 0, "cap": 500, "illustrative": true }
+  ],
+  "jars": [],
+  "fees": [],
+  "susuGroups": [],
+  "susuContributions": [],
+  "bills": [],
+  "settlements": []
 }
