@@ -28,7 +28,14 @@
   ],
   "momoRates": [
     { "id": 1, "provider": "Demo MoMo", "txType": "send", "minAmount": 100, "maxAmount": 10000, "percentBp": 100, "flat": 0, "cap": null, "illustrative": true },
-    { "id": 2, "provider": "Demo MoMo", "txType": "send", "minAmount": 10001, "maxAmount": 100000, "percentBp": 150, "flat": 0, "cap": 500, "illustrative": true }
+    { "id": 2, "provider": "Demo MoMo", "txType": "send", "minAmount": 10001, "maxAmount": 100000, "percentBp": 150, "flat": 0, "cap": 500, "illustrative": true },
+    { "id": 3, "provider": "Telecel Cash", "txType": "send on-net", "minAmount": 1, "maxAmount": 9007199254740991, "percentBp": 0, "flat": 0, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 4, "provider": "Telecel Cash", "txType": "send off-net", "minAmount": 1, "maxAmount": 10000, "percentBp": 0, "flat": 0, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 5, "provider": "Telecel Cash", "txType": "send off-net", "minAmount": 10001, "maxAmount": 100000, "percentBp": 50, "flat": 0, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 6, "provider": "Telecel Cash", "txType": "send off-net", "minAmount": 100001, "maxAmount": 9007199254740991, "percentBp": 0, "flat": 500, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 7, "provider": "Telecel Cash", "txType": "cash-out", "minAmount": 1, "maxAmount": 5000, "percentBp": 0, "flat": 50, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 8, "provider": "Telecel Cash", "txType": "cash-out", "minAmount": 5001, "maxAmount": 200000, "percentBp": 100, "flat": 0, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" },
+    { "id": 9, "provider": "Telecel Cash", "txType": "cash-out", "minAmount": 200001, "maxAmount": 9007199254740991, "percentBp": 0, "flat": 2000, "cap": null, "source": "https://telecel.com.gh/personal/mobile/offers/tariffs/", "checkedOn": "2026-12-28" }
   ],
   "jars": [],
   "fees": [],

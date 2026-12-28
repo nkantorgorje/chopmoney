@@ -13,8 +13,15 @@ describe('demonstration data', () => {
     }
   })
   it('provides explicitly illustrative MoMo bands', () => {
-    expect(seed.momoRates.every((rate) => rate.illustrative)).toBe(true)
+    expect(seed.momoRates.filter((rate) => rate.provider === 'Demo MoMo').every((rate) => rate.illustrative)).toBe(true)
     expect(momoFee(seed.momoRates, 'Demo MoMo', 'send', 10000)?.rateId).toBe(1)
     expect(momoFee(seed.momoRates, 'Demo MoMo', 'send', 10001)?.rateId).toBe(2)
+  })
+  it('covers published Telecel off-net and cash-out boundaries', () => {
+    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 10000)?.fee).toBe(0)
+    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 100000)?.fee).toBe(500)
+    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 100001)?.fee).toBe(500)
+    expect(momoFee(seed.momoRates, 'Telecel Cash', 'cash-out', 5000)?.fee).toBe(50)
+    expect(momoFee(seed.momoRates, 'Telecel Cash', 'cash-out', 200001)?.fee).toBe(2000)
   })
 })
