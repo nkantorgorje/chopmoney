@@ -84,10 +84,18 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
 
   const signIn = useCallback(async (email, password, { remember = true } = {}) => {
-    const result = await request('/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
+    let result
+    try {
+      result = await request('/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
+    } catch (error) {
+      if (error.status === 400) {
+        throw new Error('Email or password is incorrect.', { cause: error })
+      }
+      throw error
+    }
     const account = await withOnboardingState(normalizeUser(result))
     saveUser(account, remember)
     setUser(account)
