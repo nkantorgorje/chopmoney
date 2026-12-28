@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import ProgressBar from '../components/ProgressBar'
 import { createBudget, fetchBudgets, updateBudget } from '../api/budgets'
+import { request } from '../api/http'
+import { momoFee } from '../lib/money'
 import { createTransaction, fetchTransactions } from '../api/transactions'
 import { useAuth } from '../hooks/useAuth'
 import { DEFAULT_CATEGORIES } from '../lib/categories'
@@ -26,7 +29,24 @@ export default function Spend() {
     category: DEFAULT_CATEGORIES[0],
     note: '',
     date: todayISO(),
+    method: 'Cash',
+    provider: '',
+    txType: '',
   })
+  const [rates, setRates] = useState([])
+  const [rateError, setRateError] = useState('')
+  useEffect(() => {
+    let active = true
+    request('/momoRates').then((rows) => {
+      if (active) setRates(Array.isArray(rows) ? rows : [])
+    }).catch(() => {
+      if (active) setRateError('Could not load MoMo rates.')
+    })
+    return () => { active = false }
+  }, [])
+  const feePreview = expense.method === 'MoMo'
+    ? momoFee(rates, expense.provider, expense.txType, toPesewas(expense.amount))
+    : null
   const [expenseError, setExpenseError] = useState('')
   const [expenseBusy, setExpenseBusy] = useState(false)
 
@@ -111,6 +131,10 @@ export default function Spend() {
       setExpenseError('Choose a category.')
       return
     }
+    if (expense.method === 'MoMo' && !feePreview) {
+      setExpenseError('Choose a MoMo provider and transfer type with a configured rate.')
+      return
+    }
     setExpenseBusy(true)
     try {
       const saved = await createTransaction({
@@ -119,10 +143,12 @@ export default function Spend() {
         category: expense.category,
         note: expense.note.trim(),
         date: expense.date || todayISO(),
-        method: 'Cash',
+        method: expense.method,
+        provider: expense.provider,
+        txType: expense.txType,
       })
       setTransactions((current) => [saved, ...current])
-      setExpense({ amount: '', category: expense.category, note: '', date: todayISO() })
+      setExpense({ amount: '', category: expense.category, note: '', date: todayISO(), method: expense.method, provider: expense.provider, txType: expense.txType })
     } catch (error) {
       setExpenseError(error.message || 'Could not save expense.')
     } finally {
@@ -258,6 +284,7 @@ export default function Spend() {
           </div>
 
           <form className="form-grid" onSubmit={handleAddExpense}>
+            <Link className="text-link" to="/momo-fees">Calculate a MoMo fee</Link>
             {expenseError && <p className="form-alert" role="alert">{expenseError}</p>}
             <AmountInput
               label="Amount"
@@ -284,6 +311,34 @@ export default function Spend() {
                 onChange={(e) => setExpense((current) => ({ ...current, date: e.target.value }))}
               />
             </label>
+            <label className="field">
+              Payment method
+              <select value={expense.method} onChange={(e) => setExpense((current) => ({ ...current, method: e.target.value }))}>
+                <option value="Cash">Cash</option>
+                <option value="MoMo">MoMo</option>
+              </select>
+            </label>
+            {expense.method === 'MoMo' && (
+              <>
+                <label className="field">
+                  Provider
+                  <select value={expense.provider} onChange={(e) => setExpense((current) => ({ ...current, provider: e.target.value, txType: '' }))}>
+                    <option value="">Choose provider</option>
+                    {[...new Set(rates.map((rate) => rate.provider))].map((provider) => <option key={provider} value={provider}>{provider}</option>)}
+                  </select>
+                </label>
+                <label className="field">
+                  Transfer type
+                  <select value={expense.txType} onChange={(e) => setExpense((current) => ({ ...current, txType: e.target.value }))}>
+                    <option value="">Choose type</option>
+                    {[...new Set(rates.filter((rate) => rate.provider === expense.provider).map((rate) => rate.txType))].map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
+                </label>
+                <p role="status">{rateError || (feePreview
+                  ? `Fee ${formatMoney(feePreview.fee, { withSymbol: true })} · Total ${formatMoney(feePreview.total, { withSymbol: true })}`
+                  : rates.length ? 'Select a matching rate and amount.' : 'MoMo rates have not been configured yet.')}</p>
+              </>
+            )}
             <label className="field">
               Note (optional)
               <input
@@ -339,6 +394,7 @@ export default function Spend() {
                 <div>
                   <p className="tx-item__name">{tx.category}</p>
                   <p className="tx-item__meta">{tx.note || tx.method || 'Expense'} · {tx.date}</p>
+                  {tx.method === 'MoMo' && <p className="tx-item__meta">Fee {formatMoney(tx.momoFee || 0, { withSymbol: true })}</p>}
                 </div>
                 <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
               </li>

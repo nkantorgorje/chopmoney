@@ -1,10 +1,14 @@
 import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { fetchTransactions } from '../api/transactions'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
-import { allowanceCountdown, formatDate, formatMoney } from '../lib/format'
+import { allowanceCountdown, formatDate, formatMoney, todayISO } from '../lib/format'
+import { homeSummary } from '../lib/money'
 
 const QUICK_LINKS = [
+  { to: '/momo-fees', label: 'MoMo fee calculator', icon: 'spend' },
   { to: '/spend', label: 'Add expense', icon: 'plus' },
   { to: '/save', label: 'Save to a jar', icon: 'jar' },
   { to: '/groups', label: 'Split a bill', icon: 'users' },
@@ -14,6 +18,20 @@ const QUICK_LINKS = [
 export default function Home() {
   const { user } = useAuth()
   const allowance = user?.allowance
+  const [transactions, setTransactions] = useState([])
+  const [loadError, setLoadError] = useState('')
+  useEffect(() => {
+    let active = true
+    if (user?.id) {
+      fetchTransactions(user.id).then((rows) => {
+        if (active) { setTransactions(Array.isArray(rows) ? rows : []); setLoadError('') }
+      }).catch((error) => { if (active) setLoadError(error.message) })
+    }
+    return () => { active = false }
+  }, [user?.id])
+  const summary = allowance?.receivedOn && allowance?.nextExpectedOn
+    ? homeSummary({ allowance, transactions: transactions.map((tx) => ({ ...tx, kind: tx.kind || 'expense' })), today: todayISO() })
+    : null
   const countdown = allowanceCountdown(allowance?.nextExpectedOn)
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
   const today = new Date().toLocaleDateString('en-GB', {
@@ -43,13 +61,13 @@ export default function Home() {
         <section className="card status-hero" aria-labelledby="days-title">
           <div className="status-hero__top">
             <p className="eyebrow">Days until broke</p>
-            <span className="badge">No spending yet</span>
+            <span className="badge">{summary?.status.label || 'Set allowance'}</span>
           </div>
           <p className="status-hero__number" id="days-title">
-            —
+            {summary?.daysLeft ?? '—'}
           </p>
           <p className="status-hero__text">
-            Log your first MoMo or cash expense and your countdown starts right away.
+            {summary ? `Balance ${formatMoney(summary.balance, { withSymbol: true })} · Safe today ${formatMoney(summary.safeToday, { withSymbol: true })}` : 'Set your allowance to start your countdown.'}
           </p>
           <div className="status-hero__track" aria-hidden="true">
             <span style={{ width: '0%' }} />
@@ -135,7 +153,18 @@ export default function Home() {
             <Icon name="arrow" size={16} />
           </Link>
         </div>
-        <EmptyState
+        {loadError && <p role="alert">{loadError}</p>}
+        {transactions.length ? (
+          <ul className="tx-list">{transactions.slice(0, 5).map((tx) => (
+            <li key={tx.id} className="tx-item">
+              <div>
+                <p className="tx-item__name">{tx.category}</p>
+                <p className="tx-item__meta">{tx.date}{tx.method === 'MoMo' ? ` · MoMo fee ${formatMoney(tx.momoFee || 0, { withSymbol: true })}` : ''}</p>
+              </div>
+              <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
+            </li>
+          ))}</ul>
+        ) : <EmptyState
           icon="receipt"
           title="No spending yet"
           description="Log a MoMo or cash expense to start tracking where your money goes."
@@ -144,7 +173,7 @@ export default function Home() {
               Add expense
             </Link>
           }
-        />
+        />}
       </section>
 
       <div className="grid-2">
