@@ -1,7 +1,25 @@
 {
-  "users": [],
+  "users": [
+    {
+      "email": "okyemhilda@gmail.com",
+      "password": "$2a$10$7zKa4dXVSDNaoEsUCAVtxOSKwJiCfAmW49HQOWj45Mu7hrc93AVwG",
+      "name": "Yaa Agyekum",
+      "campus": "Kwame Nkrumah University of Science and Technology, Kumasi",
+      "role": "student",
+      "theme": null,
+      "id": 1
+    }
+  ],
   "categories": [],
-  "allowances": [],
+  "allowances": [
+    {
+      "userId": 1,
+      "amount": 120000,
+      "receivedOn": "2026-12-28",
+      "nextExpectedOn": "2027-01-31",
+      "id": 1
+    }
+  ],
   "budgets": [],
   "transactions": []
 }
