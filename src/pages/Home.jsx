@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { fetchTransactions } from '../api/transactions'
 import { fetchLatestAllowance } from '../api/allowances'
+import { fetchGoals } from '../api/savings'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
@@ -21,14 +22,16 @@ export default function Home() {
   const { user } = useAuth()
   const [allowance, setAllowance] = useState(user?.allowance || null)
   const [transactions, setTransactions] = useState([])
+  const [goals, setGoals] = useState({ jars: [], fees: [] })
   const [loadError, setLoadError] = useState('')
   useEffect(() => {
     let active = true
     if (user?.id) {
-      Promise.all([fetchLatestAllowance(user.id), fetchTransactions(user.id)]).then(([latest, rows]) => {
+      Promise.all([fetchLatestAllowance(user.id), fetchTransactions(user.id), fetchGoals(user.id)]).then(([latest, rows, [jars, fees]]) => {
         if (active) {
           setAllowance(latest)
           setTransactions(Array.isArray(rows) ? rows : [])
+          setGoals({ jars: Array.isArray(jars) ? jars : [], fees: Array.isArray(fees) ? fees : [] })
           setLoadError('')
         }
       }).catch((error) => { if (active) setLoadError(error.message) })
@@ -36,7 +39,7 @@ export default function Home() {
     return () => { active = false }
   }, [user?.id])
   const summary = allowance?.receivedOn && allowance?.nextExpectedOn
-    ? homeSummary({ allowance, transactions: transactions.map((tx) => ({ ...tx, kind: tx.kind || 'expense' })), today: todayISO() })
+    ? homeSummary({ allowance, ...goals, transactions: transactions.map((tx) => ({ ...tx, kind: tx.kind || 'expense' })), today: todayISO() })
     : null
   const countdown = allowanceCountdown(allowance?.nextExpectedOn)
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
@@ -164,7 +167,7 @@ export default function Home() {
           <ul className="tx-list">{transactions.slice(0, 5).map((tx) => (
             <li key={tx.id} className="tx-item">
               <div>
-                <p className="tx-item__name">{tx.category}</p>
+                <p className="tx-item__name">{tx.category || (tx.kind === 'jar' ? 'Jar deposit' : tx.kind === 'fee' ? 'Fee deposit' : 'Transaction')}</p>
                 <p className="tx-item__meta">{tx.date}{tx.method === 'MoMo' ? ` · MoMo fee ${formatMoney(tx.momoFee || 0, { withSymbol: true })}` : ''}</p>
               </div>
               <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
