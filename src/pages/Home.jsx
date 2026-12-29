@@ -24,6 +24,7 @@ function normalizeTransaction(tx) {
 }
 
 const QUICK_LINKS = [
+  { to: '/momo-fees', label: 'MoMo fee calculator', icon: 'spend' },
   { to: '/spend', label: 'Add expense', icon: 'plus' },
   { to: '/save', label: 'Save to a jar', icon: 'jar' },
   { to: '/groups', label: 'Split a bill', icon: 'users' },
@@ -63,6 +64,7 @@ export default function Home() {
         setTransactions(Array.isArray(txRows) ? txRows : [])
         setFees(Array.isArray(feeRows) ? feeRows : [])
         setJars(Array.isArray(jarRows) ? jarRows : [])
+        setLoadError('')
       })
       .catch((error) => {
         if (!cancelled) setLoadError(error.message || 'Could not load your spending.')
@@ -263,11 +265,16 @@ export default function Home() {
             />
           ) : (
             <ul className="tx-list">
-              {transactions.slice(0, 4).map((tx) => (
+              {transactions.slice(0, 5).map((tx) => (
                 <li key={tx.id} className="tx-item">
                   <div>
                     <p className="tx-item__name">{tx.category || 'Expense'}</p>
-                    <p className="tx-item__meta">{tx.note || tx.method || 'Spending'} · {tx.date}</p>
+                    <p className="tx-item__meta">
+                      {tx.note || tx.method || 'Spending'} · {tx.date}
+                      {String(tx.method || '').toLowerCase() === 'momo'
+                        ? ` · MoMo fee ${formatMoney(tx.momoFee || 0, { withSymbol: true })}`
+                        : ''}
+                    </p>
                   </div>
                   <p className="tx-item__amount">{formatMoney(tx.amount, { withSymbol: true })}</p>
                 </li>

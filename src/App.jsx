@@ -13,6 +13,7 @@ import Groups from './pages/Groups'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import More from './pages/More'
+import MomoFees from './pages/MomoFees'
 import NotFound from './pages/NotFound'
 import Onboarding from './pages/Onboarding'
 import Save from './pages/Save'
@@ -55,6 +56,7 @@ export default function App() {
             <Route element={<RequireOnboarded />}>
               <Route path="/" element={<Home />} />
               <Route path="/spend" element={<Spend />} />
+              <Route path="/momo-fees" element={<MomoFees />} />
               <Route path="/save" element={<Save />} />
               <Route path="/groups" element={<Groups />} />
             </Route>
