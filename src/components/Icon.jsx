@@ -108,6 +108,13 @@ const ICONS = {
       <circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none" />
     </>
   ),
+  runningOut: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5" />
+      <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+    </>
+  ),
   refresh: (
     <>
       <path d="M20 11a8 8 0 1 0-2.3 5.7" />
