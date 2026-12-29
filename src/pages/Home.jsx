@@ -26,7 +26,6 @@ function normalizeTransaction(tx) {
 
 const QUICK_LINKS = [
   { to: '/spend/trends', label: 'Spending trends', icon: 'spend' },
-  { to: '/spend/trends', label: 'Spending trends', icon: 'spend' },
   { to: '/momo-fees', label: 'MoMo fee calculator', icon: 'spend' },
   { to: '/spend', label: 'Add expense', icon: 'plus' },
   { to: '/save', label: 'Save to a jar', icon: 'jar' },
