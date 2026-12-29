@@ -4,7 +4,7 @@ Amounts are integer pesewas. Dates use `YYYY-MM-DD`.
 
 ## MoMo rates
 
-`momoRates` includes illustrative rows and Telecel Cash rows transcribed from the [Telecel tariff page](https://telecel.com.gh/personal/mobile/offers/tariffs/), checked 28 December 2026. The page does not state an effective date. Confirm the tariff before using it for a real transaction. Other providers have no verified rates here.
+`momoRates` uses the project collaborator's supplied `momoRates.json` for MTN, Telecel and AT. The supplied rates were checked against apps or an SMS by the collaborator. No effective date was included. Confirm charges with the provider before a real transaction.
 
 `percentBp` is basis points, `flat` and `cap` are pesewas. Band endpoints are inclusive. A maximum of `9007199254740991` represents an open-ended band in this dataset.
 
@@ -21,3 +21,10 @@ Bills use the same group membership as the susu group. These endpoints record en
 ## Reports
 
 `GET /reports/campus` returns category totals for campuses with at least five student profiles.
+
+## Catalog updates
+
+`GET /catalog` returns the current `categories` and `rates` arrays.
+`PUT /catalog` accepts either or both arrays as replacements. Category records use `id` and `name`. Rate records use the fields described above. IDs and category names must be unique, and bands for the same provider and transfer type cannot overlap. Renaming a category updates its existing budget and transaction references. Categories still in use cannot be removed.
+
+`GET /catalog/quote?provider=...&txType=...&amount=...` calculates a quote from the latest saved bands. Amounts are in pesewas. Clients need to request a fresh quote after an edit to display the updated result.

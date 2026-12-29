@@ -12,16 +12,19 @@ describe('demonstration data', () => {
       expect(ids.has(row.userId)).toBe(true)
     }
   })
-  it('provides explicitly illustrative MoMo bands', () => {
-    expect(seed.momoRates.filter((rate) => rate.provider === 'Demo MoMo').every((rate) => rate.illustrative)).toBe(true)
-    expect(momoFee(seed.momoRates, 'Demo MoMo', 'send', 10000)?.rateId).toBe(1)
-    expect(momoFee(seed.momoRates, 'Demo MoMo', 'send', 10001)?.rateId).toBe(2)
+  it('uses the supplied MTN and AT send bands', () => {
+    expect(momoFee(seed.momoRates, 'MTN', 'send', 5000)?.fee).toBe(38)
+    expect(momoFee(seed.momoRates, 'MTN', 'send', 5001)?.fee).toBe(38)
+    expect(momoFee(seed.momoRates, 'MTN', 'send', 100000)?.fee).toBe(750)
+    expect(momoFee(seed.momoRates, 'AT', 'send', 5000)?.fee).toBe(50)
+    expect(momoFee(seed.momoRates, 'AT', 'send', 10000)?.fee).toBe(100)
   })
-  it('covers published Telecel off-net and cash-out boundaries', () => {
-    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 10000)?.fee).toBe(0)
-    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 100000)?.fee).toBe(500)
-    expect(momoFee(seed.momoRates, 'Telecel Cash', 'send off-net', 100001)?.fee).toBe(500)
-    expect(momoFee(seed.momoRates, 'Telecel Cash', 'cash-out', 5000)?.fee).toBe(50)
-    expect(momoFee(seed.momoRates, 'Telecel Cash', 'cash-out', 200001)?.fee).toBe(2000)
+  it('uses the supplied Telecel bands and standard transfer types', () => {
+    expect(new Set(seed.momoRates.map((rate) => rate.txType))).toEqual(new Set(['send', 'cashout', 'merchant']))
+    expect(momoFee(seed.momoRates, 'Telecel', 'send', 1000)?.fee).toBe(0)
+    expect(momoFee(seed.momoRates, 'Telecel', 'send', 1001)?.fee).toBe(6)
+    expect(momoFee(seed.momoRates, 'Telecel', 'send', 10001)?.fee).toBe(75)
+    expect(momoFee(seed.momoRates, 'Telecel', 'cashout', 10000)?.fee).toBe(100)
+    expect(momoFee(seed.momoRates, 'Telecel', 'merchant', 10000)?.fee).toBe(0)
   })
 })
