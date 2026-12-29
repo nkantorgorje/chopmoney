@@ -308,6 +308,18 @@
   box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.18);
 }
 
+/* Chrome autofill: keep the dark glass look (fixes #39) */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus,
+.auth-input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--auth-ink);
+  caret-color: var(--auth-ink);
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+
 .auth-select {
   appearance: none;
   padding-right: 2.6rem;
