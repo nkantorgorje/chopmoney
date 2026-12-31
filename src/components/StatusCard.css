@@ -13,7 +13,8 @@
 .status-card__days {
   margin: 0;
   font-size: var(--text-hero);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-heading);
+  font-weight: 800;
   line-height: 1.1;
 }
 

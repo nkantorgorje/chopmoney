@@ -56,8 +56,9 @@
 
 .card.status-hero .status-hero__number {
   color: var(--status-color);
-  font-size: clamp(2.5rem, 10vw, 4.5rem);
-  font-weight: var(--weight-bold);
+  font-size: clamp(2.75rem, 11vw, 4.5rem);
+  font-family: var(--font-heading);
+  font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
 }
