@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Confetti from '../components/Confetti'
+import CountUp from '../components/CountUp'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import { fetchFees, fetchJars } from '../api/holdings'
@@ -94,6 +96,7 @@ export default function Home() {
 
   return (
     <div className="page home">
+      <Confetti />
       <header className="page-head">
         <div>
           <p className="eyebrow">Akwaaba</p>
@@ -125,7 +128,7 @@ export default function Home() {
             </span>
           </div>
           <p className={`status-hero__number${hasDays ? '' : ' status-hero__number--empty'}`} id="days-title">
-            {hasDays ? plural(money.daysLeft, 'day') + ' left' : 'Not enough spending yet'}
+            {hasDays ? <CountUp text={plural(money.daysLeft, 'day') + ' left'} /> : 'Not enough spending yet'}
           </p>
           <p className="status-hero__text">
             {!hasDays
@@ -154,7 +157,7 @@ export default function Home() {
             </span>
           </div>
 
-          <p className="safe-card__amount">{formatMoney(money?.safeToday, { withSymbol: true })}</p>
+          <p className="safe-card__amount"><CountUp text={formatMoney(money?.safeToday, { withSymbol: true })} /></p>
           <p className={`safe-card__status safe-card__status--${tone}`}>
             <Icon name={statusIcon} size={18} />
             <span>{status.label}</span>
@@ -193,7 +196,7 @@ export default function Home() {
 
           {allowance ? (
             <>
-              <p className="card-amount">{formatMoney(allowance.amount, { withSymbol: true })}</p>
+              <p className="card-amount"><CountUp text={formatMoney(allowance.amount, { withSymbol: true })} /></p>
               {countdown && (
                 <div className={`allowance-countdown allowance-countdown--${countdown.tone}`}>
                   <strong className="allowance-countdown__value">{countdown.value}</strong>

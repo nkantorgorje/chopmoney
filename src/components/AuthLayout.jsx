@@ -69,13 +69,50 @@ export default function AuthLayout({
           </div>
 
           <div className="showcase-chip showcase-chip--a">
-            <span>🍲</span> Waakye <b>−GH₵ 15.00</b>
+            <span className="showcase-chip__img showcase-chip__img--food">
+              <svg viewBox="0 0 48 48">
+                <ellipse cx="24" cy="38" rx="19" ry="5" fill="rgba(0,0,0,.25)" />
+                <path d="M5 26h38c0 9-8 14-19 14S5 35 5 26z" fill="#f5efe2" />
+                <path d="M5 26h38" stroke="#d9cfba" strokeWidth="1.5" />
+                <path d="M9 25c2-11 11-15 15-15s13 4 15 15z" fill="#5a2a1d" />
+                <circle cx="17" cy="19" r="1.6" fill="#8a4a2e" />
+                <circle cx="24" cy="15" r="1.6" fill="#8a4a2e" />
+                <circle cx="31" cy="19" r="1.6" fill="#8a4a2e" />
+                <circle cx="22" cy="22" r="1.4" fill="#8a4a2e" />
+                <path d="M26 24c0-5 4-8 9-6 2 3 1 7-3 8z" fill="#fffaf0" />
+                <circle cx="31" cy="22" r="2.6" fill="#f2b630" />
+                <path d="M12 24c3-4 6-3 8-1-2 3-5 4-8 1z" fill="#c1272d" />
+                <path d="M33 8c4 1 6 4 6 8-4 0-7-3-6-8z" fill="#2f8f4e" />
+              </svg>
+            </span> Waakye <b>−GH₵ 15.00</b>
           </div>
           <div className="showcase-chip showcase-chip--b">
-            <span>📱</span> MoMo fee <b>GH₵ 0.75</b>
+            <span className="showcase-chip__img showcase-chip__img--phone">
+              <svg viewBox="0 0 48 48">
+                <rect x="13" y="4" width="22" height="40" rx="5" fill="#1b2420" />
+                <rect x="15.5" y="8" width="17" height="30" rx="2.5" fill="#ffcc00" />
+                <circle cx="24" cy="19" r="5.5" fill="#0b1f17" />
+                <path d="M20.5 19.5l2.5 2.5 4.5-5" fill="none" stroke="#ffcc00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="18" y="28" width="12" height="2.4" rx="1.2" fill="#0b1f17" opacity=".75" />
+                <rect x="20" y="32" width="8" height="2.4" rx="1.2" fill="#0b1f17" opacity=".5" />
+                <rect x="21" y="5.8" width="6" height="1.4" rx=".7" fill="#4a5750" />
+              </svg>
+            </span> MoMo fee <b>GH₵ 0.75</b>
           </div>
           <div className="showcase-chip showcase-chip--c">
-            <span>🚌</span> Trotro <b>−GH₵ 6.00</b>
+            <span className="showcase-chip__img showcase-chip__img--bus">
+              <svg viewBox="0 0 48 48">
+                <ellipse cx="24" cy="39" rx="19" ry="3" fill="rgba(0,0,0,.25)" />
+                <path d="M4 33V19c0-3 2-5 5-5h19c3 0 5 1 7 4l6 7c1 1 3 2 3 5v3H4z" fill="#f2b630" />
+                <path d="M4 26h40" stroke="#17663f" strokeWidth="3" />
+                <path d="M8 18h8v7H8zM18 18h8v7h-8zM28 18h4c1 0 2 .6 3 1.7l3 4.3H28z" fill="#cfe8f5" />
+                <circle cx="14" cy="34" r="5" fill="#1b2420" />
+                <circle cx="14" cy="34" r="2" fill="#9aa5a0" />
+                <circle cx="36" cy="34" r="5" fill="#1b2420" />
+                <circle cx="36" cy="34" r="2" fill="#9aa5a0" />
+                <rect x="41" y="28" width="3" height="3" rx="1" fill="#fff6cc" />
+              </svg>
+            </span> Trotro <b>−GH₵ 6.00</b>
           </div>
           <span className="showcase-coin showcase-coin--1">₵</span>
           <span className="showcase-coin showcase-coin--2">₵</span>
