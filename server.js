@@ -1,5 +1,7 @@
 import jsonServer from 'json-server'
 import auth from 'json-server-auth'
+import { expenseMiddleware } from './expenseMiddleware.js'
+import { catalogMiddleware } from './catalogMiddleware.js'
 
 const server = jsonServer.create()
 const router = jsonServer.router('db.json')
@@ -8,6 +10,9 @@ const middlewares = jsonServer.defaults()
 server.db = router.db
 server.use(middlewares)
 server.use(auth)
+server.use(jsonServer.bodyParser)
+server.use(catalogMiddleware(router.db))
+server.use(expenseMiddleware(router.db))
 server.use(router)
 
 const port = process.env.PORT || 3001

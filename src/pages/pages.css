@@ -1,13 +1,19 @@
 /* Page-level composition for the app shell. */
 
-.status-hero {
+.card.status-hero {
+  --status-color: var(--ok);
   position: relative;
   overflow: hidden;
   gap: var(--space-3);
-  border-color: transparent;
-  background: var(--primary);
-  color: var(--on-primary);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--status-color);
+  background: var(--surface);
+  color: var(--text);
 }
+
+.card.status-hero--ok { --status-color: var(--ok); }
+.card.status-hero--warn { --status-color: var(--warn); }
+.card.status-hero--danger { --status-color: var(--danger); }
 
 .status-hero::after {
   content: '';
@@ -16,7 +22,7 @@
   bottom: -7rem;
   width: 16rem;
   height: 16rem;
-  border: 3rem solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 3rem solid color-mix(in srgb, var(--status-color) 12%, transparent);
   border-radius: var(--radius-pill);
   pointer-events: none;
 }
@@ -26,14 +32,17 @@
   z-index: 1;
 }
 
-.status-hero .eyebrow {
-  color: var(--on-primary);
-  opacity: 0.95;
+.card.status-hero .eyebrow {
+  color: var(--text);
+  opacity: 1;
 }
 
-.status-hero .badge {
-  background: color-mix(in srgb, var(--on-primary) 24%, transparent);
-  color: var(--on-primary);
+.card.status-hero .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: color-mix(in srgb, var(--status-color) 14%, transparent);
+  color: var(--status-color);
   font-weight: var(--weight-bold);
 }
 
@@ -45,39 +54,77 @@
   gap: var(--space-2);
 }
 
-.status-hero__number {
-  color: var(--on-primary);
-  font-size: clamp(3.25rem, 12vw, 4.5rem);
+.card.status-hero .status-hero__number {
+  color: var(--status-color);
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
   font-weight: var(--weight-bold);
   letter-spacing: -0.04em;
-  line-height: 0.95;
+  line-height: 1;
 }
 
-.status-hero .status-hero__text {
+.card.status-hero .status-hero__number--empty {
+  color: var(--text);
+  font-size: var(--text-title);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.card.status-hero .status-hero__text {
   max-width: 36ch;
-  color: var(--on-primary);
+  color: var(--text-muted);
   font-size: 0.9375rem;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 .status-hero__track {
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--on-primary) 22%, transparent);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .status-hero__track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--status-color);
 }
 
 .status-hero__action {
   align-self: flex-start;
   margin-top: var(--space-1);
 }
+
+/* Safe to spend today (US3) */
+.safe-card {
+  --status-color: var(--ok);
+}
+.card.safe-card--ok { --status-color: var(--ok); }
+.card.safe-card--warn { --status-color: var(--warn); }
+.card.safe-card--danger { --status-color: var(--danger); }
+
+.card.safe-card .safe-card__amount {
+  color: var(--status-color);
+  font-size: clamp(2.25rem, 8vw, 3rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.card.safe-card .safe-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--status-color);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-small);
+}
+
+.card-icon--ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.card-icon--warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.card-icon--danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
 
 .card-icon {
   display: grid;
@@ -279,4 +326,115 @@
 .not-found > p {
   max-width: 40ch;
   color: var(--text-muted);
+}
+
+/* Budget limits / spend alerts */
+.budget-alerts {
+  display: grid;
+  gap: var(--space-2);
+}
+.budget-alert {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  margin: 0;
+}
+.budget-alert--warn {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.budget-alert--danger {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+}
+.budget-list {
+  display: grid;
+  gap: var(--space-4);
+}
+.budget-row {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.budget-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.budget-row__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.budget-row__name {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+.budget-row__meta {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+.budget-row__actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: end;
+}
+.budget-row__field {
+  flex: 1;
+  min-width: 0;
+}
+.budget-row__actions .btn {
+  white-space: nowrap;
+}
+.form-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+.spend-summary {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.spend-summary h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--text);
+}
+.tx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.tx-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.tx-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.tx-item__name {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+.tx-item__meta {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+.tx-item__amount {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+  white-space: nowrap;
 }

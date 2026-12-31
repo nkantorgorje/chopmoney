@@ -1,3 +1,8 @@
+.amount-input {
+  width: 100%;
+  min-width: 0;
+}
+
 .amount-input__label {
   display: block;
   font-size: var(--text-small);
@@ -9,17 +14,20 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
   min-height: var(--tap-target);
   padding: 0 var(--space-4);
   background: var(--bg);
   border: 2px solid var(--text-muted);
   border-radius: var(--radius-md);
+  box-sizing: border-box;
 }
 
 .amount-input__box:focus-within {
   border-color: var(--focus-ring);
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--focus-ring);
 }
 
 .amount-input__box--error {
@@ -33,6 +41,7 @@
 
 .amount-input__field {
   flex: 1;
+  width: 100%;
   min-width: 0;
   border: none;
   background: transparent;
@@ -47,4 +56,8 @@
   margin: var(--space-1) 0 0;
   font-size: var(--text-small);
   color: var(--danger);
+}
+
+.amount-input__field:focus-visible {
+  outline: none;
 }
