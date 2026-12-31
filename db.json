@@ -1,8 +1,30 @@
 {
   "users": [],
-  "categories": [],
+  "categories": [
+    {"id":1,"name":"Chop"},
+    {"id":2,"name":"Data"},
+    {"id":3,"name":"Trotro"},
+    {"id":4,"name":"Toiletries"},
+    {"id":5,"name":"Printing"},
+    {"id":6,"name":"Church/Mosque"},
+    {"id":7,"name":"Other"}
+  ],
   "allowances": [],
   "budgets": [],
   "transactions": [],
-  "momoRates": []
+  "momoRates": [
+    {"id":1,"provider":"MTN","txType":"send","minAmount":1,"maxAmount":5000,"percentBp":0,"flat":38,"cap":null},
+    {"id":2,"provider":"MTN","txType":"send","minAmount":5001,"maxAmount":100000000,"percentBp":75,"flat":0,"cap":750},
+    {"id":3,"provider":"MTN","txType":"cashout","minAmount":1,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
+    {"id":4,"provider":"MTN","txType":"merchant","minAmount":1,"maxAmount":100000000,"percentBp":0,"flat":0,"cap":null},
+    {"id":5,"provider":"Telecel","txType":"send","minAmount":1,"maxAmount":1000,"percentBp":0,"flat":0,"cap":null},
+    {"id":6,"provider":"Telecel","txType":"send","minAmount":1001,"maxAmount":10000,"percentBp":60,"flat":0,"cap":null},
+    {"id":7,"provider":"Telecel","txType":"send","minAmount":10001,"maxAmount":100000000,"percentBp":75,"flat":0,"cap":750},
+    {"id":8,"provider":"Telecel","txType":"cashout","minAmount":1,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
+    {"id":9,"provider":"Telecel","txType":"merchant","minAmount":1,"maxAmount":100000000,"percentBp":0,"flat":0,"cap":null},
+    {"id":10,"provider":"AT","txType":"send","minAmount":1,"maxAmount":5000,"percentBp":0,"flat":50,"cap":null},
+    {"id":11,"provider":"AT","txType":"send","minAmount":5001,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
+    {"id":12,"provider":"AT","txType":"cashout","minAmount":1,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
+    {"id":13,"provider":"AT","txType":"merchant","minAmount":1,"maxAmount":100000000,"percentBp":0,"flat":0,"cap":null}
+  ]
 }

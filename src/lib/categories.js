@@ -1,9 +1,9 @@
 export const DEFAULT_CATEGORIES = [
-  'Food',
-  'Transport',
-  'Data & airtime',
-  'Books & supplies',
-  'Rent & hostel',
-  'Personal care',
+  'Chop',
+  'Data',
+  'Trotro',
+  'Toiletries',
+  'Printing',
+  'Church/Mosque',
   'Other',
 ]
