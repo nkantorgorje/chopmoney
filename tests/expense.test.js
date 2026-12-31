@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { expenseFields } from '../src/lib/expense.js'
+import { expenseCost, expenseFields } from '../src/lib/expense.js'
 import { homeSummary } from '../src/lib/money.js'
 
 const rates = [{ id: 1, provider: 'MTN', txType: 'send', minAmount: 100, maxAmount: 100000, percentBp: 100, flat: 0, cap: 500 }]
 
 describe('expense fields', () => {
+  it('includes MoMo fees in spending totals and excludes income', () => {
+    expect(expenseCost({ amount: 2500, momoFee: 25, kind: 'expense' })).toBe(2525)
+    expect(expenseCost({ amount: 5000, kind: 'income' })).toBe(0)
+    expect(expenseCost({ amount: 1000 })).toBe(1000)
+  })
   it('records cash without a fee', () => {
     expect(expenseFields({ amount: 2500, category: 'Food' })).toMatchObject({ kind: 'expense', method: 'Cash', momoFee: 0 })
   })

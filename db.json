@@ -26,5 +26,11 @@
     {"id":11,"provider":"AT","txType":"send","minAmount":5001,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
     {"id":12,"provider":"AT","txType":"cashout","minAmount":1,"maxAmount":100000000,"percentBp":100,"flat":0,"cap":null},
     {"id":13,"provider":"AT","txType":"merchant","minAmount":1,"maxAmount":100000000,"percentBp":0,"flat":0,"cap":null}
-  ]
+  ],
+  "jars": [],
+  "fees": [],
+  "susuGroups": [],
+  "susuContributions": [],
+  "bills": [],
+  "settlements": []
 }

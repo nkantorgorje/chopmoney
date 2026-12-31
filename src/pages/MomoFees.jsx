@@ -39,6 +39,7 @@ export default function MomoFees() {
       </header>
       <section className="card" aria-labelledby="calculator-title">
         <h2 id="calculator-title">Transfer details</h2>
+        {rates.some((rate) => rate.illustrative) && <p className="card-note">Demo MoMo rates are illustrative and do not represent provider tariffs.</p>}
         {loading && <p role="status">Loading rates…</p>}
         {error && <p role="alert">{error}</p>}
         {!loading && !error && !rates.length && <p role="status">MoMo rates have not been configured yet.</p>}

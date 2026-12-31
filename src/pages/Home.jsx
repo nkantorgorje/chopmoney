@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { fetchLatestAllowance } from '../api/allowances'
 import { Link } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
@@ -24,6 +25,7 @@ function normalizeTransaction(tx) {
 }
 
 const QUICK_LINKS = [
+  { to: '/spend/trends', label: 'Spending trends', icon: 'spend' },
   { to: '/momo-fees', label: 'MoMo fee calculator', icon: 'spend' },
   { to: '/spend', label: 'Add expense', icon: 'plus' },
   { to: '/save', label: 'Save to a jar', icon: 'jar' },
@@ -37,7 +39,7 @@ function plural(count, singular) {
 
 export default function Home() {
   const { user } = useAuth()
-  const allowance = user?.allowance
+  const [allowance, setAllowance] = useState(user?.allowance || null)
   const countdown = allowanceCountdown(allowance?.nextExpectedOn)
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
   const today = new Date().toLocaleDateString('en-GB', {
@@ -55,12 +57,14 @@ export default function Home() {
     if (!user?.id) return undefined
 
     Promise.all([
+      fetchLatestAllowance(user.id),
       fetchTransactions(user.id),
       fetchFees(user.id).catch(() => []),
       fetchJars(user.id).catch(() => []),
     ])
-      .then(([txRows, feeRows, jarRows]) => {
+      .then(([latest, txRows, feeRows, jarRows]) => {
         if (cancelled) return
+        setAllowance(latest)
         setTransactions(Array.isArray(txRows) ? txRows : [])
         setFees(Array.isArray(feeRows) ? feeRows : [])
         setJars(Array.isArray(jarRows) ? jarRows : [])
