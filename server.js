@@ -4,6 +4,7 @@ import { expenseMiddleware } from './expenseMiddleware.js'
 import { savingsMiddleware } from './savingsMiddleware.js'
 import { communityMiddleware } from './communityMiddleware.js'
 import { reportingMiddleware } from './reportingMiddleware.js'
+import { catalogMiddleware } from './catalogMiddleware.js'
 
 const server = jsonServer.create()
 const router = jsonServer.router('db.json')
@@ -13,6 +14,7 @@ server.db = router.db
 server.use(middlewares)
 server.use(auth)
 server.use(jsonServer.bodyParser)
+server.use(catalogMiddleware(router.db))
 server.use(reportingMiddleware(router.db))
 server.use(communityMiddleware(router.db))
 server.use(savingsMiddleware(router.db))

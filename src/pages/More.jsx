@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AmountInput from '../components/AmountInput'
 import Icon from '../components/Icon'
+import ThemeToggle from '../components/ThemeToggle'
 import { createAllowance } from '../api/allowances'
 import { useAuth } from '../hooks/useAuth'
 import { addDaysISO, formatDate, formatMoney, getInitials, todayISO } from '../lib/format'
-
 export default function More() {
   const { user, setSession, signOut } = useAuth()
   const navigate = useNavigate()
@@ -177,10 +177,7 @@ export default function More() {
               <dt>Campus</dt>
               <dd>{user?.campus || 'Not set'}</dd>
             </div>
-            <div>
-              <dt>Appearance</dt>
-              <dd>Follows this device</dd>
-            </div>
+           
             <div>
               <dt>Currency</dt>
               <dd>Ghana cedi (GH₵)</dd>
@@ -215,6 +212,13 @@ export default function More() {
         </section>
       </div>
 
+            <section className="card" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Appearance</h2>
+        <p className="card-note">
+          Choose light or dark, or let the app follow your device.
+        </p>
+        <ThemeToggle />
+      </section>
       <section className="card" aria-labelledby="about-title">
         <h2 id="about-title">About ChopMoney</h2>
         <p className="card-note">
