@@ -25,6 +25,17 @@ export function communityMiddleware(db) {
   const groupById = (id) => rows('susuGroups').find((group) => same(group.id, id))
   const fail = (res, message) => res.status(400).json({ error: message })
   return (req, res, next) => {
+    const deletion = req.path.match(/^\/susuGroups\/([^/]+)$/)
+    if (req.method === 'DELETE' && deletion) {
+      const group = groupById(deletion[1])
+      if (!group) return res.status(404).json({ error: 'Group not found.' })
+      const hasActivity = ['susuContributions', 'bills', 'settlements'].some((collection) =>
+        rows(collection).some((row) => same(row.groupId, group.id)))
+      if (hasActivity) return res.status(409).json({ error: 'Groups with recorded activity cannot be deleted.' })
+      db.get('susuGroups').remove((row) => same(row.id, group.id)).value()
+      db.write()
+      return res.json({ deleted: true })
+    }
     const match = req.path.match(/^\/susuGroups\/([^/]+)\/summary$/)
     if (req.method === 'GET' && match) {
       const group = groupById(match[1])

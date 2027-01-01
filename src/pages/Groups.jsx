@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react'
 import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
-import { createSusuGroup, fetchSusuGroups, updateSusuMembers } from '../api/community'
+import { createSusuGroup, deleteSusuGroup, fetchSusuGroups, updateSusuMembers } from '../api/community'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate, formatMoney, todayISO } from '../lib/format'
 import { susuRound, toPesewas } from '../lib/money'
 import { appendMember, memberId, memberOrder } from '../lib/susu'
 
-function GroupCard({ group, onUpdate }) {
+function GroupCard({ group, onUpdate, onDelete }) {
   const [newMember, setNewMember] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const round = susuRound(group, todayISO())
 
   async function addMember(event) {
@@ -26,6 +27,15 @@ function GroupCard({ group, onUpdate }) {
     } catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
 
+  async function removeGroup() {
+    setError('')
+    setBusy(true)
+    try {
+      await deleteSusuGroup(group.id)
+      onDelete(group.id)
+    } catch (failure) { setError(failure.message); setConfirmDelete(false) } finally { setBusy(false) }
+  }
+
   return <article className="spend-summary">
     <h3>{group.name}</h3>
     <p>{formatMoney(group.contributionAmount, { withSymbol: true })} every {group.frequencyDays} days</p>
@@ -34,9 +44,14 @@ function GroupCard({ group, onUpdate }) {
     <ol>{group.payoutOrder.map((id) => <li key={id}>Member ID {id}</li>)}</ol>
     <form className="form-grid" onSubmit={addMember}>
       <label className="field">Member ID<input inputMode="numeric" value={newMember} onChange={(event) => setNewMember(event.target.value)} required /></label>
-      {error && <p className="form-alert" role="alert">{error}</p>}
       <button className="btn btn--secondary" disabled={busy}>Add member</button>
     </form>
+    {confirmDelete ? <div className="form-grid">
+      <p>Delete {group.name}? This cannot be undone. Groups with recorded activity cannot be deleted.</p>
+      <button type="button" className="btn btn--primary" disabled={busy} onClick={removeGroup}>Confirm delete</button>
+      <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</button>
+    </div> : <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete group</button>}
+    {error && <p className="form-alert" role="alert">{error}</p>}
   </article>
 }
 
@@ -85,6 +100,10 @@ export default function Groups() {
     setGroups((current) => current.map((group) => group.id === updated.id ? updated : group))
   }
 
+  function removeGroup(id) {
+    setGroups((current) => current.filter((group) => group.id !== id))
+  }
+
   return <div className="page">
     <header className="page-head"><div>
       <p className="eyebrow">Groups</p><h1>Money with your people</h1>
@@ -96,7 +115,7 @@ export default function Groups() {
       {loading && <p>Loading groups…</p>}
       {error && <p className="form-alert" role="alert">{error}</p>}
       {!loading && !error && !groups.length && <EmptyState icon="users" title="No susu groups yet" description="Create a group below to get started." />}
-      {groups.map((group) => <GroupCard key={group.id} group={group} onUpdate={updateGroup} />)}
+      {groups.map((group) => <GroupCard key={group.id} group={group} onUpdate={updateGroup} onDelete={removeGroup} />)}
     </section>
     <section className="card">
       <h2>Create Susu Group</h2>

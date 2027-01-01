@@ -13,3 +13,7 @@ export function updateSusuMembers(id, payoutOrder) {
     method: 'PATCH', body: JSON.stringify({ payoutOrder }),
   })
 }
+
+export function deleteSusuGroup(id) {
+  return request(`/susuGroups/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
