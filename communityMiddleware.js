@@ -1,4 +1,5 @@
 import { netBalances, settleUp, susuRound, susuUnpaid } from './src/lib/money.js'
+import { ensureGroupCodes, generateGroupCode } from './groupCodes.js'
 
 const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
@@ -25,7 +26,16 @@ export function communityMiddleware(db) {
   const groupById = (id) => rows('susuGroups').find((group) => same(group.id, id))
   const fail = (res, message) => res.status(400).json({ error: message })
   return (req, res, next) => {
+    if (req.path === '/susuGroups' && (req.method === 'GET' || req.method === 'POST')) {
+      ensureGroupCodes(db)
+    }
     const deletion = req.path.match(/^\/susuGroups\/([^/]+)$/)
+    if (deletion && ['PUT', 'PATCH'].includes(req.method)) {
+      const group = groupById(deletion[1])
+      if (!group) return res.status(404).json({ error: 'Group not found.' })
+      ensureGroupCodes(db)
+      req.body = { ...req.body, code: group.code }
+    }
     if (req.method === 'DELETE' && deletion) {
       const group = groupById(deletion[1])
       if (!group) return res.status(404).json({ error: 'Group not found.' })
@@ -53,6 +63,7 @@ export function communityMiddleware(db) {
         typeof body.name !== 'string' || !body.name.trim()) {
         return fail(res, 'Provide a name, unique members, contribution amount, frequency and start date.')
       }
+      body.code = generateGroupCode(rows('susuGroups').map((group) => group.code))
       return next()
     }
     if (!['/susuContributions', '/bills', '/settlements'].includes(req.path)) return next()

@@ -39,6 +39,7 @@ function GroupCard({ group, userId, onUpdate, onDelete }) {
 
   return <article className="spend-summary">
     <h3>{group.name}</h3>
+    {group.code && <p>Group code <strong>#{group.code}</strong></p>}
     <p>{formatMoney(group.contributionAmount, { withSymbol: true })} every {group.frequencyDays} days</p>
     <p>Starts {formatDate(group.startDate)} · Current recipient ID {round.recipientId}</p>
     <MembershipPreview group={group} userId={userId} />
