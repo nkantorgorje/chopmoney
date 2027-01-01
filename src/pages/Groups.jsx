@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
+import MembershipPreview from '../components/MembershipPreview'
 import { createSusuGroup, deleteSusuGroup, fetchSusuGroups, updateSusuMembers } from '../api/community'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate, formatMoney, todayISO } from '../lib/format'
 import { susuRound, toPesewas } from '../lib/money'
 import { appendMember, memberId, memberOrder } from '../lib/susu'
 
-function GroupCard({ group, onUpdate, onDelete }) {
+function GroupCard({ group, userId, onUpdate, onDelete }) {
   const [newMember, setNewMember] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -40,8 +41,7 @@ function GroupCard({ group, onUpdate, onDelete }) {
     <h3>{group.name}</h3>
     <p>{formatMoney(group.contributionAmount, { withSymbol: true })} every {group.frequencyDays} days</p>
     <p>Starts {formatDate(group.startDate)} · Current recipient ID {round.recipientId}</p>
-    <h4>Payout order</h4>
-    <ol>{group.payoutOrder.map((id) => <li key={id}>Member ID {id}</li>)}</ol>
+    <MembershipPreview group={group} userId={userId} />
     <form className="form-grid" onSubmit={addMember}>
       <label className="field">Member ID<input inputMode="numeric" value={newMember} onChange={(event) => setNewMember(event.target.value)} required /></label>
       <button className="btn btn--secondary" disabled={busy}>Add member</button>
@@ -115,7 +115,7 @@ export default function Groups() {
       {loading && <p>Loading groups…</p>}
       {error && <p className="form-alert" role="alert">{error}</p>}
       {!loading && !error && !groups.length && <EmptyState icon="users" title="No susu groups yet" description="Create a group below to get started." />}
-      {groups.map((group) => <GroupCard key={group.id} group={group} onUpdate={updateGroup} onDelete={removeGroup} />)}
+      {groups.map((group) => <GroupCard key={group.id} group={group} userId={user?.id} onUpdate={updateGroup} onDelete={removeGroup} />)}
     </section>
     <section className="card">
       <h2>Create Susu Group</h2>
