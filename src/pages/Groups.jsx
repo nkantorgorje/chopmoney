@@ -3,7 +3,8 @@ import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import MembershipPreview from '../components/MembershipPreview'
-import { createSusuGroup, deleteSusuGroup, fetchSusuGroups, updateSusuMembers } from '../api/community'
+import GroupActivity from '../components/GroupActivity'
+import { createSusuGroup, deleteSusuGroup, fetchMember, fetchSusuGroups, updateSusuMembers } from '../api/community'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate, formatMoney, todayISO } from '../lib/format'
 import { susuRound, toPesewas } from '../lib/money'
@@ -14,17 +15,38 @@ function GroupCard({ group, userId, onUpdate, onDelete }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [names, setNames] = useState({})
+  const [foundMember, setFoundMember] = useState(null)
   const round = susuRound(group, todayISO())
+
+  useEffect(() => {
+    let active = true
+    Promise.all(group.payoutOrder.map((id) => fetchMember(id).catch(() => ({ id, name: `Member ${id}` }))))
+      .then((members) => { if (active) setNames(Object.fromEntries(members.map((member) => [member.id, member.name]))) })
+    return () => { active = false }
+  }, [group.payoutOrder])
+
+  async function findMember() {
+    setError(''); setFoundMember(null); setBusy(true)
+    try {
+      const id = memberId(newMember)
+      if (!id) throw new Error('Enter a valid member ID.')
+      appendMember(group.payoutOrder, id)
+      setFoundMember(await fetchMember(id))
+    } catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
 
   async function addMember(event) {
     event.preventDefault()
     setError('')
     setBusy(true)
     try {
+      if (!foundMember || Number(newMember) !== Number(foundMember.id)) throw new Error('Look up the member first.')
       const order = appendMember(group.payoutOrder, newMember)
       const updated = await updateSusuMembers(group.id, order)
       onUpdate(updated)
       setNewMember('')
+      setFoundMember(null)
     } catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
 
@@ -42,10 +64,13 @@ function GroupCard({ group, userId, onUpdate, onDelete }) {
     {group.code && <p>Group code <strong>#{group.code}</strong></p>}
     <p>{formatMoney(group.contributionAmount, { withSymbol: true })} every {group.frequencyDays} days</p>
     <p>Starts {formatDate(group.startDate)} · Current recipient ID {round.recipientId}</p>
-    <MembershipPreview group={group} userId={userId} />
+    <MembershipPreview group={group} userId={userId} names={names} />
+    <GroupActivity group={group} names={names} />
     <form className="form-grid" onSubmit={addMember}>
-      <label className="field">Member ID<input inputMode="numeric" value={newMember} onChange={(event) => setNewMember(event.target.value)} required /></label>
-      <button className="btn btn--secondary" disabled={busy}>Add member</button>
+      <label className="field">Member ID<input inputMode="numeric" value={newMember} onChange={(event) => { setNewMember(event.target.value); setFoundMember(null) }} required /></label>
+      <button type="button" className="btn btn--secondary" disabled={busy || !newMember} onClick={findMember}>Look up member</button>
+      {foundMember && <p>Student found · {foundMember.name} (ID {foundMember.id})</p>}
+      <button className="btn btn--secondary" disabled={busy || !foundMember}>Add member</button>
     </form>
     {confirmDelete ? <div className="form-grid">
       <p>Delete {group.name}? This cannot be undone. Groups with recorded activity cannot be deleted.</p>

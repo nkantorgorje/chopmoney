@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function MembershipPreview({ group, userId }) {
+export default function MembershipPreview({ group, userId, names = {} }) {
   const [selection, setSelection] = useState(null)
   const remaining = selection ? group.payoutOrder.filter((id) => String(id) !== String(selection.id)) : []
 
@@ -8,7 +8,7 @@ export default function MembershipPreview({ group, userId }) {
     <h4>Payout order</h4>
     <ol>
       {group.payoutOrder.map((id) => <li key={id}>
-        Member ID {id}{' '}
+        {names[id] || `Member ID ${id}`} · ID {id}{' '}
         <button type="button" className="btn btn--secondary" onClick={() => setSelection({ kind: 'remove', id })}>Preview removal</button>
       </li>)}
     </ol>
