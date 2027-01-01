@@ -1,5 +1,10 @@
 import { momoFee } from './money.js'
 
+export function expenseCost(transaction) {
+  if (transaction.kind && transaction.kind !== 'expense') return 0
+  return Number(transaction.amount || 0) + Number(transaction.momoFee || 0)
+}
+
 // Build the expense fields used by the balance and countdown calculations.
 export function expenseFields(input, rates = []) {
   if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {

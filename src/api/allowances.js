@@ -2,7 +2,7 @@ import { request } from './http'
 
 export function fetchLatestAllowance(userId) {
   return request(
-    `/allowances?userId=${encodeURIComponent(userId)}&_sort=receivedOn&_order=desc&_limit=1`,
+    `/allowances?userId=${encodeURIComponent(userId)}&_sort=receivedOn,id&_order=desc,desc&_limit=1`,
   ).then((rows) => (Array.isArray(rows) && rows.length ? rows[0] : null))
 }
 

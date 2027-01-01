@@ -7,6 +7,8 @@ import ProgressBar from '../components/ProgressBar'
 import { createBudget, fetchBudgets, updateBudget } from '../api/budgets'
 import { request } from '../api/http'
 import { momoFee } from '../lib/money'
+import { expenseCost } from '../lib/expense'
+import { fetchLatestAllowance } from '../api/allowances'
 import { createTransaction, fetchTransactions } from '../api/transactions'
 import { useAuth } from '../hooks/useAuth'
 import { DEFAULT_CATEGORIES } from '../lib/categories'
@@ -20,6 +22,7 @@ export default function Spend() {
   const { user } = useAuth()
   const [budgets, setBudgets] = useState([])
   const [transactions, setTransactions] = useState([])
+  const [allowanceStart, setAllowanceStart] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [limitDrafts, setLimitDrafts] = useState({})
@@ -56,13 +59,15 @@ export default function Spend() {
       setLoading(true)
       setLoadError('')
       try {
-        const [budgetRows, txRows] = await Promise.all([
+        const [budgetRows, txRows, allowance] = await Promise.all([
           fetchBudgets(user.id),
           fetchTransactions(user.id),
+          fetchLatestAllowance(user.id),
         ])
         if (cancelled) return
         setBudgets(Array.isArray(budgetRows) ? budgetRows : [])
         setTransactions(Array.isArray(txRows) ? txRows : [])
+        setAllowanceStart(allowance?.receivedOn || '')
       } catch (error) {
         if (!cancelled) setLoadError(error.message || 'Could not load spending data.')
       } finally {
@@ -78,11 +83,11 @@ export default function Spend() {
   const spentByCategory = useMemo(() => {
     const totals = {}
     for (const tx of transactions) {
-      if (!tx?.category) continue
-      totals[tx.category] = (totals[tx.category] || 0) + Number(tx.amount || 0)
+      if (!tx?.category || (allowanceStart && tx.date < allowanceStart)) continue
+      totals[tx.category] = (totals[tx.category] || 0) + expenseCost(tx)
     }
     return totals
-  }, [transactions])
+  }, [transactions, allowanceStart])
 
   const rows = useMemo(() => {
     return DEFAULT_CATEGORIES.map((category) => {
@@ -156,7 +161,8 @@ export default function Spend() {
     }
   }
 
-  const totalSpent = transactions.reduce((sum, tx) => sum + Number(tx.amount || 0), 0)
+  const totalSpent = transactions.reduce((sum, tx) =>
+    allowanceStart && tx.date < allowanceStart ? sum : sum + expenseCost(tx), 0)
 
   return (
     <div className="page">
@@ -284,6 +290,7 @@ export default function Spend() {
           </div>
 
           <form className="form-grid" onSubmit={handleAddExpense}>
+            <Link className="text-link" to="/spend/trends">View spending trends</Link>
             <Link className="text-link" to="/momo-fees">Calculate a MoMo fee</Link>
             {expenseError && <p className="form-alert" role="alert">{expenseError}</p>}
             <AmountInput
@@ -320,6 +327,7 @@ export default function Spend() {
             </label>
             {expense.method === 'MoMo' && (
               <>
+                {rates.some((rate) => rate.provider === expense.provider && rate.illustrative) && <p className="card-note">These demo rates are illustrative.</p>}
                 <label className="field">
                   Provider
                   <select value={expense.provider} onChange={(e) => setExpense((current) => ({ ...current, provider: e.target.value, txType: '' }))}>
