@@ -107,6 +107,11 @@ export default function Onboarding() {
           nextExpectedOn,
         },
       })
+      try {
+        sessionStorage.setItem('cm-welcome', '1')
+      } catch {
+        /* no storage: just skip the confetti */
+      }
       navigate('/', { replace: true })
     } catch (error) {
       setFormError(error.message || 'Could not save your allowance. Please try again.')
