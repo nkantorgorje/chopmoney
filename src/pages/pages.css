@@ -465,3 +465,47 @@
   background: var(--primary, #16836b);
   border-radius: inherit;
 }
+
+/* Groups: give each block room, and stop the lists running into the forms below them */
+article.spend-summary {
+  display: grid;
+  gap: var(--space-4);
+}
+article.spend-summary > h3,
+article.spend-summary > p {
+  margin: 0;
+}
+article.spend-summary .spend-summary {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: 0;
+}
+article.spend-summary .spend-summary h4 {
+  margin: var(--space-2) 0 0;
+  font-size: 1rem;
+}
+article.spend-summary .spend-summary ul,
+article.spend-summary .spend-summary p {
+  margin: 0;
+}
+article.spend-summary ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}
+article.spend-summary .form-grid {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+article.spend-summary .btn {
+  justify-self: start;
+}
+article.spend-summary .form-grid .btn {
+  justify-self: stretch;
+}
+article.spend-summary li:has(> .btn) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
