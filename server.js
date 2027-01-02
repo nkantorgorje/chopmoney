@@ -5,6 +5,7 @@ import { savingsMiddleware } from './savingsMiddleware.js'
 import { communityMiddleware } from './communityMiddleware.js'
 import { reportingMiddleware } from './reportingMiddleware.js'
 import { catalogMiddleware } from './catalogMiddleware.js'
+import { privacyMiddleware } from './privacyMiddleware.js'
 
 const server = jsonServer.create()
 const router = jsonServer.router('db.json')
@@ -12,6 +13,7 @@ const middlewares = jsonServer.defaults()
 
 server.db = router.db
 server.use(middlewares)
+server.use(privacyMiddleware())
 server.use(auth)
 server.use(jsonServer.bodyParser)
 server.use(catalogMiddleware(router.db))

@@ -1,4 +1,5 @@
 import { netBalances, settleUp, susuRound, susuUnpaid } from './src/lib/money.js'
+import { ensureGroupCodes, generateGroupCode } from './groupCodes.js'
 
 const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
@@ -25,6 +26,43 @@ export function communityMiddleware(db) {
   const groupById = (id) => rows('susuGroups').find((group) => same(group.id, id))
   const fail = (res, message) => res.status(400).json({ error: message })
   return (req, res, next) => {
+    const memberLookup = req.path.match(/^\/susuMembers\/(\d+)$/)
+    if (req.method === 'GET' && memberLookup) {
+      const user = rows('users').find((row) => same(row.id, memberLookup[1]))
+      if (!user) return res.status(404).json({ error: 'Student ID not found.' })
+      return res.json({ id: user.id, name: user.name || `Member ${user.id}` })
+    }
+    const activity = req.path.match(/^\/susuGroups\/([^/]+)\/activity$/)
+    if (req.method === 'GET' && activity) {
+      const group = groupById(activity[1])
+      if (!group) return res.status(404).json({ error: 'Group not found.' })
+      const date = req.query.date
+      if (!validDate(date)) return fail(res, 'Provide a valid date as YYYY-MM-DD.')
+      const contributions = rows('susuContributions').filter((row) => same(row.groupId, group.id))
+      return res.json({ ...communitySummary(group, contributions, rows('bills'), rows('settlements'), date),
+        contributions: contributions.map(({ id, payerId, amount, date: paidDate, recordedAt, round }) =>
+          ({ id, payerId, amount, date: paidDate, recordedAt, round })) })
+    }
+    if (req.path === '/susuGroups' && (req.method === 'GET' || req.method === 'POST')) {
+      ensureGroupCodes(db)
+    }
+    const deletion = req.path.match(/^\/susuGroups\/([^/]+)$/)
+    if (deletion && ['PUT', 'PATCH'].includes(req.method)) {
+      const group = groupById(deletion[1])
+      if (!group) return res.status(404).json({ error: 'Group not found.' })
+      ensureGroupCodes(db)
+      req.body = { ...req.body, code: group.code }
+    }
+    if (req.method === 'DELETE' && deletion) {
+      const group = groupById(deletion[1])
+      if (!group) return res.status(404).json({ error: 'Group not found.' })
+      const hasActivity = ['susuContributions', 'bills', 'settlements'].some((collection) =>
+        rows(collection).some((row) => same(row.groupId, group.id)))
+      if (hasActivity) return res.status(409).json({ error: 'Groups with recorded activity cannot be deleted.' })
+      db.get('susuGroups').remove((row) => same(row.id, group.id)).value()
+      db.write()
+      return res.json({ deleted: true })
+    }
     const match = req.path.match(/^\/susuGroups\/([^/]+)\/summary$/)
     if (req.method === 'GET' && match) {
       const group = groupById(match[1])
@@ -42,6 +80,7 @@ export function communityMiddleware(db) {
         typeof body.name !== 'string' || !body.name.trim()) {
         return fail(res, 'Provide a name, unique members, contribution amount, frequency and start date.')
       }
+      body.code = generateGroupCode(rows('susuGroups').map((group) => group.code))
       return next()
     }
     if (!['/susuContributions', '/bills', '/settlements'].includes(req.path)) return next()
@@ -50,6 +89,9 @@ export function communityMiddleware(db) {
     const member = (id) => group.payoutOrder.some((value) => same(value, id))
     if (!positive(body.amount) || !validDate(body.date)) return fail(res, 'Provide a positive amount and valid date.')
     if (req.path === '/susuContributions') {
+      if (body.recordedAt != null && (typeof body.recordedAt !== 'string' || Number.isNaN(Date.parse(body.recordedAt)))) {
+        return fail(res, 'Provide a valid contribution date and time.')
+      }
       if (!member(body.payerId) || body.amount !== group.contributionAmount || body.date < group.startDate ||
         body.round !== susuRound(group, body.date).round) {
         return fail(res, 'Provide a member, round and the scheduled contribution amount.')
