@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AmountInput from '../components/AmountInput'
 import EmptyState from '../components/EmptyState'
+import CategoryIcon from '../components/CategoryIcon'
 import Icon from '../components/Icon'
 import ProgressBar from '../components/ProgressBar'
 import { createBudget, fetchBudgets, updateBudget } from '../api/budgets'
@@ -216,7 +217,7 @@ export default function Spend() {
               <p>Set a spending limit for each category. Alerts show at 80% and 100%.</p>
             </div>
             <span className="card-icon" aria-hidden="true">
-              <Icon name="wallet" size={22} />
+              <Icon name="spend" size={22} />
             </span>
           </div>
 
@@ -227,13 +228,16 @@ export default function Spend() {
               {rows.map((row) => (
                 <div key={row.category} className="budget-row">
                   <div className="budget-row__head">
-                    <div>
-                      <p className="budget-row__name">{row.category}</p>
-                      <p className="budget-row__meta">
-                        {row.limit > 0
-                          ? `${formatMoney(row.spent, { withSymbol: true })} spent of ${formatMoney(row.limit, { withSymbol: true })}`
-                          : 'No limit set'}
-                      </p>
+                    <div className="with-icon">
+                      <CategoryIcon category={row.category} />
+                      <div>
+                        <p className="budget-row__name">{row.category}</p>
+                        <p className="budget-row__meta">
+                          {row.limit > 0
+                            ? `${formatMoney(row.spent, { withSymbol: true })} spent of ${formatMoney(row.limit, { withSymbol: true })}`
+                            : 'No limit set'}
+                        </p>
+                      </div>
                     </div>
                     {row.limit > 0 && (
                       <span className={`badge ${row.ratio >= 1 ? 'badge--danger' : row.ratio >= 0.8 ? 'badge--warn' : 'badge--ok'}`}>

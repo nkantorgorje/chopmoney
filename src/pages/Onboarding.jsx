@@ -7,7 +7,7 @@ import { createAllowance } from '../api/allowances'
 import { patchUser } from '../api/users'
 import { useAuth } from '../hooks/useAuth'
 import { CAMPUSES } from '../lib/campuses'
-import { addDaysISO, formatDate, formatMoney, todayISO } from '../lib/format'
+import { addDaysISO, todayISO } from '../lib/format'
 
 function initialCampus(value) {
   if (!value) return { campus: '', campusOther: '' }
@@ -15,16 +15,28 @@ function initialCampus(value) {
   return { campus: 'Other campus', campusOther: value }
 }
 
+function FieldError({ id, children }) {
+  if (!children) return null
+  return (
+    <span id={id} className="auth-hint auth-hint--error">
+      <Icon name="alert" size={16} />
+      {children}
+    </span>
+  )
+}
+
 export default function Onboarding() {
   const { user, setSession } = useAuth()
   const navigate = useNavigate()
   const panelRef = useRef(null)
   const [step, setStep] = useState(1)
-  const [amount, setAmount] = useState('')
-  const [nextExpectedOn, setNextExpectedOn] = useState(addDaysISO(14))
+  const [name, setName] = useState(user?.name || '')
   const initial = initialCampus(user?.campus)
   const [campus, setCampus] = useState(initial.campus)
   const [campusOther, setCampusOther] = useState(initial.campusOther)
+  const [amount, setAmount] = useState('')
+  const [receivedOn, setReceivedOn] = useState(todayISO())
+  const [nextExpectedOn, setNextExpectedOn] = useState(addDaysISO(14))
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -33,14 +45,29 @@ export default function Onboarding() {
     panelRef.current?.focus()
   }, [step])
 
-  function updateAmount(value) {
-    setAmount(value)
-    setErrors((current) => ({ ...current, amount: '' }))
+  function clear(field) {
+    setErrors((current) => ({ ...current, [field]: '' }))
+  }
+
+  function focusFirstError(nextErrors) {
+    window.setTimeout(() => {
+      document.querySelector('.auth-field.is-invalid input, .auth-field.is-invalid select')?.focus()
+    }, 0)
+    return Object.keys(nextErrors).length === 0
+  }
+
+  function validateProfile() {
+    const nextErrors = {}
+    if (!name.trim()) nextErrors.name = 'Tell us what to call you.'
+    if (!campus) nextErrors.campus = 'Choose your campus.'
+    setErrors(nextErrors)
+    return focusFirstError(nextErrors)
   }
 
   function validateAllowance() {
     const nextErrors = {}
     const value = Number(amount)
+    const today = todayISO()
 
     if (!amount || !Number.isFinite(value) || value <= 0) {
       nextErrors.amount = 'Enter the allowance you received.'
@@ -48,19 +75,24 @@ export default function Onboarding() {
       nextErrors.amount = 'Enter GH₵ 100,000 or less.'
     }
 
-    if (!nextExpectedOn || nextExpectedOn < todayISO()) {
+    if (!receivedOn || receivedOn > today) {
+      nextErrors.receivedOn = 'Choose today or an earlier date.'
+    }
+
+    if (!nextExpectedOn || nextExpectedOn < today) {
       nextErrors.nextExpectedOn = 'Choose today or a later date.'
+    } else if (receivedOn && nextExpectedOn <= receivedOn) {
+      nextErrors.nextExpectedOn = 'This must be after the day you received it.'
     }
 
     setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
+    return focusFirstError(nextErrors)
   }
 
   function handleContinue(event) {
     event.preventDefault()
     setFormError('')
-    if (!validateAllowance()) return
-    setStep(2)
+    if (validateProfile()) setStep(2)
   }
 
   function handleBack() {
@@ -72,20 +104,13 @@ export default function Onboarding() {
   async function handleSubmit(event) {
     event.preventDefault()
     setFormError('')
-
-    if (!campus) {
-      setErrors({ campus: 'Choose your campus.' })
-      return
-    }
+    if (!validateAllowance()) return
 
     const campusValue =
       campus === 'Other campus' ? campusOther.trim() || 'Other campus' : campus
+    const pesewas = Math.round(Number(amount) * 100)
 
     setBusy(true)
-    const value = Number(amount)
-    const pesewas = Math.round(value * 100)
-    const receivedOn = todayISO()
-
     try {
       const allowance = await createAllowance({
         userId: user.id,
@@ -94,24 +119,15 @@ export default function Onboarding() {
         nextExpectedOn,
       })
 
-      // Campus is a profile detail, so a rejected patch must not undo the allowance.
-      await patchUser(user.id, { campus: campusValue }).catch(() => null)
+      // Profile details must not undo a saved allowance if the patch is rejected.
+      await patchUser(user.id, { name: name.trim(), campus: campusValue }).catch(() => null)
 
       setSession({
+        name: name.trim(),
         campus: campusValue,
         onboarded: true,
-        allowance: {
-          id: allowance?.id,
-          amount: pesewas,
-          receivedOn,
-          nextExpectedOn,
-        },
+        allowance: { id: allowance?.id, amount: pesewas, receivedOn, nextExpectedOn },
       })
-      try {
-        sessionStorage.setItem('cm-welcome', '1')
-      } catch {
-        /* no storage: just skip the confetti */
-      }
       navigate('/', { replace: true })
     } catch (error) {
       setFormError(error.message || 'Could not save your allowance. Please try again.')
@@ -122,35 +138,37 @@ export default function Onboarding() {
 
   return (
     <AuthLayout
-      wide
-      eyebrow="One-time setup"
-      title="Two quick steps,"
-      accent="then you are in"
-      description="Tell us what came in and where you study. Home does the maths from there."
+      title={step === 1 ? 'About you' : 'Your allowance'}
+      description={
+        step === 1
+          ? 'Two quick questions so we can greet you properly.'
+          : 'Home does the maths from these three details.'
+      }
     >
       <ol className="auth-steps" aria-label="Setup progress">
         <li
           className={`auth-step${step === 1 ? ' is-active' : ' is-done'}`}
           aria-current={step === 1 ? 'step' : undefined}
         >
-          <span className="auth-step__dot" aria-hidden="true">
-            {step > 1 ? <Icon name="check" size={14} /> : '1'}
-          </span>
-          Allowance
+          1. About you
         </li>
         <li
           className={`auth-step${step === 2 ? ' is-active' : ''}`}
           aria-current={step === 2 ? 'step' : undefined}
         >
-          <span className="auth-step__dot" aria-hidden="true">
-            2
-          </span>
-          Campus
+          2. Allowance
         </li>
       </ol>
 
+      <div className="auth-setup-icon" aria-hidden="true">
+        <Icon name={step === 1 ? 'user' : 'receipt'} size={28} />
+      </div>
+      <h2 ref={panelRef} tabIndex={-1} className="sr-only">
+        {step === 1 ? 'About you' : 'Your allowance'}
+      </h2>
+
       <form
-        className="auth-form auth-form--setup"
+        className="auth-form"
         onSubmit={step === 1 ? handleContinue : handleSubmit}
         noValidate
       >
@@ -162,87 +180,45 @@ export default function Onboarding() {
 
         {step === 1 ? (
           <>
-            <div className="auth-panel-head">
-              <h2 ref={panelRef} tabIndex={-1}>
-                Your allowance
-              </h2>
-              <p>The money you have to spend until the next payday.</p>
-            </div>
-
-            <AmountInput
-              label="Allowance amount"
-              value={amount}
-              onChange={updateAmount}
-              error={errors.amount}
-            />
-
-            <label className="auth-field" htmlFor="next-allowance-date">
-              <span className="auth-field__label">Next allowance date</span>
-              <input
-                id="next-allowance-date"
-                className="auth-input"
-                name="nextExpectedOn"
-                type="date"
-                min={todayISO()}
-                value={nextExpectedOn}
-                onChange={(event) => {
-                  setNextExpectedOn(event.target.value)
-                  setErrors((current) => ({ ...current, nextExpectedOn: '' }))
-                }}
-                aria-invalid={errors.nextExpectedOn ? 'true' : undefined}
-                aria-describedby={errors.nextExpectedOn ? 'next-allowance-error' : 'next-allowance-hint'}
-                required
-              />
-              {errors.nextExpectedOn ? (
-                <span id="next-allowance-error" className="auth-hint auth-hint--error">
-                  {errors.nextExpectedOn}
-                </span>
-              ) : (
-                <span id="next-allowance-hint" className="auth-hint">
-                  We use this to count down. No money moves from here.
-                </span>
-              )}
-            </label>
-
-            <button type="submit" className="auth-submit">
-              Continue
-              <Icon name="arrow" size={18} />
-            </button>
-
-            <p className="auth-note">
-              You can change your allowance and payday later from your account.
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="auth-panel-head">
-              <h2 ref={panelRef} tabIndex={-1}>
-                Your campus
-              </h2>
-              <p>This keeps campus totals useful without naming anyone.</p>
-            </div>
-
-            <div className="auth-summary">
-              <span>Allowance</span>
-              <strong>{formatMoney(Math.round(Number(amount) * 100), { withSymbol: true })}</strong>
-              <span>Next expected on {formatDate(nextExpectedOn)}</span>
-            </div>
-
-            <label className="auth-field" htmlFor="onboarding-campus">
-              <span className="auth-field__label">Campus</span>
+            <div className={`auth-field${errors.name ? ' is-invalid' : ''}`}>
+              <label className="auth-field__label" htmlFor="setup-name">
+                What should we call you?
+              </label>
               <span className="auth-input-wrap">
-                <Icon name="building" size={18} />
+                <input
+                  id="setup-name"
+                  className="auth-input"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Ama Mensah"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value)
+                    clear('name')
+                  }}
+                  maxLength={80}
+                  aria-invalid={errors.name ? 'true' : undefined}
+                />
+              </span>
+              <FieldError id="setup-name-error">{errors.name}</FieldError>
+            </div>
+
+            <div className={`auth-field${errors.campus ? ' is-invalid' : ''}`}>
+              <label className="auth-field__label" htmlFor="setup-campus">
+                Your campus
+              </label>
+              <span className="auth-input-wrap">
                 <select
-                  id="onboarding-campus"
+                  id="setup-campus"
                   className="auth-select"
                   name="campus"
                   value={campus}
                   onChange={(event) => {
                     setCampus(event.target.value)
-                    setErrors((current) => ({ ...current, campus: '' }))
+                    clear('campus')
                   }}
                   aria-invalid={errors.campus ? 'true' : undefined}
-                  required
                 >
                   <option value="">Choose your campus</option>
                   {CAMPUSES.map((item) => (
@@ -252,39 +228,96 @@ export default function Onboarding() {
                   ))}
                 </select>
               </span>
-              {errors.campus && (
-                <span className="auth-hint auth-hint--error">{errors.campus}</span>
+              <FieldError id="setup-campus-error">{errors.campus}</FieldError>
+              {!errors.campus && (
+                <span className="auth-hint">Only used for anonymous campus totals.</span>
               )}
-            </label>
+            </div>
 
             {campus === 'Other campus' && (
-              <label className="auth-field" htmlFor="onboarding-campus-other">
-                <span className="auth-field__label">Campus name (optional)</span>
+              <div className="auth-field">
+                <label className="auth-field__label" htmlFor="setup-campus-other">
+                  Campus name (optional)
+                </label>
                 <span className="auth-input-wrap">
-                  <Icon name="building" size={18} />
                   <input
-                    id="onboarding-campus-other"
+                    id="setup-campus-other"
                     className="auth-input"
                     name="campusOther"
                     type="text"
                     autoComplete="organization"
-                    placeholder="Type your campus name"
                     value={campusOther}
                     onChange={(event) => setCampusOther(event.target.value)}
                     maxLength={80}
                   />
                 </span>
-                <span className="auth-hint">Optional. Helps keep campus totals accurate.</span>
-              </label>
+              </div>
             )}
 
-            <p className="auth-setup-note">
-              <Icon name="shield" size={18} />
-              <span>
-                Admins see category totals only, and only for campuses with at least five
-                students.
+            <button type="submit" className="auth-submit">
+              Continue
+            </button>
+          </>
+        ) : (
+          <>
+            <div className={errors.amount ? 'auth-field is-invalid' : 'auth-field'}>
+              <AmountInput
+                label="How much did you receive?"
+                value={amount}
+                onChange={(value) => {
+                  setAmount(value)
+                  clear('amount')
+                }}
+                error={errors.amount}
+              />
+            </div>
+
+            <div className={`auth-field${errors.receivedOn ? ' is-invalid' : ''}`}>
+              <label className="auth-field__label" htmlFor="setup-received">
+                Day you received it
+              </label>
+              <span className="auth-input-wrap">
+                <input
+                  id="setup-received"
+                  className="auth-input"
+                  name="receivedOn"
+                  type="date"
+                  max={todayISO()}
+                  value={receivedOn}
+                  onChange={(event) => {
+                    setReceivedOn(event.target.value)
+                    clear('receivedOn')
+                  }}
+                  aria-invalid={errors.receivedOn ? 'true' : undefined}
+                />
               </span>
-            </p>
+              <FieldError id="setup-received-error">{errors.receivedOn}</FieldError>
+            </div>
+
+            <div className={`auth-field${errors.nextExpectedOn ? ' is-invalid' : ''}`}>
+              <label className="auth-field__label" htmlFor="setup-next">
+                Day you expect the next one
+              </label>
+              <span className="auth-input-wrap">
+                <input
+                  id="setup-next"
+                  className="auth-input"
+                  name="nextExpectedOn"
+                  type="date"
+                  min={todayISO()}
+                  value={nextExpectedOn}
+                  onChange={(event) => {
+                    setNextExpectedOn(event.target.value)
+                    clear('nextExpectedOn')
+                  }}
+                  aria-invalid={errors.nextExpectedOn ? 'true' : undefined}
+                />
+              </span>
+              <FieldError id="setup-next-error">{errors.nextExpectedOn}</FieldError>
+              {!errors.nextExpectedOn && (
+                <span className="auth-hint">We count down to this day. No money moves.</span>
+              )}
+            </div>
 
             <div className="auth-actions">
               <button type="button" className="auth-back" onClick={handleBack}>
@@ -292,13 +325,9 @@ export default function Onboarding() {
                 Back
               </button>
               <button type="submit" className="auth-submit" disabled={busy}>
-                {busy ? 'Saving your allowance…' : 'Save and go home'}
+                {busy ? 'Saving…' : 'Save and go home'}
               </button>
             </div>
-
-            <p className="auth-note">
-              You can update your allowance, payday and campus later from your account.
-            </p>
           </>
         )}
       </form>

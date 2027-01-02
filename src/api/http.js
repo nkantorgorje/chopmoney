@@ -16,6 +16,9 @@ function messageFor(response, data) {
     if (typeof data.message === 'string') return data.message
     if (typeof data.error === 'string') return data.error
   }
+  if (typeof data === 'string' && /already exists/i.test(data)) {
+    return 'An account with this email already exists. Try signing in.'
+  }
   if (response.status === 401) return 'That email and password do not match.'
   if (response.status === 409) return 'An account with this email already exists.'
   return 'Something went wrong. Please try again.'

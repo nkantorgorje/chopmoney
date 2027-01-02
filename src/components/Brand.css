@@ -35,3 +35,18 @@
 .app-header .brand__accent {
   color: var(--accent);
 }
+
+/* Large logo for the sign-in, sign-up and setup screens */
+.brand--lg {
+  gap: var(--space-3);
+}
+
+.brand--lg .brand__mark {
+  width: 52px;
+  height: 52px;
+  font-size: 1.75rem;
+}
+
+.brand--lg .brand__text {
+  font-size: 2rem;
+}

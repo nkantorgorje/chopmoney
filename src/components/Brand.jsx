@@ -1,8 +1,8 @@
 import './Brand.css'
 
-export default function Brand() {
+export default function Brand({ size = 'md' }) {
   return (
-    <span className="brand">
+    <span className={`brand${size === 'lg' ? ' brand--lg' : ''}`}>
       <span className="brand__mark" aria-hidden="true">
         ₵
       </span>
