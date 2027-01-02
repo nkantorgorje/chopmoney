@@ -33,7 +33,7 @@ Version 1 does not move real money or link to MoMo or banks. All transactions ar
 
 `json-server` is pinned to exactly `0.17.4`, and `json-server-auth` is pinned too.
 
-> **Warning:** keep json-server at exactly 0.17.4. Do not run `npm i json-server` or `npm audit fix --force`. Both could break the API. Install with `npm ci`.
+> **Warning:** keep json-server at exactly 0.17.4. Do not run `npm i json-server` or `npm audit fix --force`. Both could break the API. Install with `npm install` (no package names).
 
 ## Setup
 
@@ -48,7 +48,7 @@ Version 1 does not move real money or link to MoMo or banks. All transactions ar
 git clone <TODO: repository URL>
 cd chopmoney
 git checkout dev
-npm ci
+npm install
 ```
 
 ### Configure
@@ -92,7 +92,15 @@ Open the address that Vite prints (usually http://localhost:5173).
 
 ## Demo accounts
 
-**TODO:** add the seeded student and admin logins. Use demo passwords only.
+Use these seeded accounts to log in. They hold demo data only.
+
+| Email | Password |
+|---|---|
+| `test1@chopmoney.test` | `Test1234!` |
+| `test2@chopmoney.test` | `Test1234!` |
+| `test3@chopmoney.test` | `Test1234!` |
+
+**TODO:** confirm the passwords for `test2` and `test3`, and add the admin login if there is one.
 
 ## Security
 
@@ -129,7 +137,12 @@ npm run lint
 ```
 chopmoney/
   db.json          data and seed records
-  server.js        API, login, /stats and /admin routes
+  server.js        API setup: login and the middleware below
+  expenseMiddleware.js    expense rules
+  savingsMiddleware.js    jar and fee deposits (POST /savings/deposit)
+  communityMiddleware.js  susu groups, bills and settlements
+  reportingMiddleware.js  anonymous campus totals (GET /reports/campus)
+  catalogMiddleware.js    categories and MoMo rates
   routes.json      who may read and write each collection
   src/
     api/           all fetch calls
