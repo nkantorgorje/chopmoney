@@ -71,6 +71,59 @@ const ICONS = {
       <path d="M18 12H9" />
     </>
   ),
+  chop: (
+    <>
+      <path d="M4 12h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z" />
+      <path d="M9 4.5c0 1.6 1 1.6 1 3.2" />
+      <path d="M14 4.5c0 1.6 1 1.6 1 3.2" />
+    </>
+  ),
+  data: (
+    <>
+      <path d="M2.5 9a14 14 0 0 1 19 0" />
+      <path d="M5.5 12.5a9.5 9.5 0 0 1 13 0" />
+      <path d="M8.7 16a5 5 0 0 1 6.6 0" />
+      <circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  trotro: (
+    <>
+      <rect x="4" y="4" width="16" height="13" rx="3" />
+      <path d="M4 11h16" />
+      <path d="M7.5 17v2.5" />
+      <path d="M16.5 17v2.5" />
+      <circle cx="8" cy="14" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="14" r="0.8" fill="currentColor" stroke="none" />
+    </>
+  ),
+  toiletries: <path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5Z" />,
+  printing: (
+    <>
+      <path d="M7 9V4h10v5" />
+      <rect x="4" y="9" width="16" height="8" rx="2" />
+      <path d="M7 14h10v6H7z" />
+    </>
+  ),
+  worship: (
+    <>
+      <path d="M12 2v5" />
+      <path d="M9.5 4.5h5" />
+      <path d="M5 21V12l7-4 7 4v9" />
+      <path d="M10 21v-5h4v5" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3.5 12.5v-8a1 1 0 0 1 1-1h8l8 8-9 9-8-8Z" />
+      <circle cx="8" cy="8" r="1.2" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+      <path d="M11 18.5h2" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
   receipt: (
     <>

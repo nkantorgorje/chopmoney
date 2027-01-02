@@ -4,29 +4,32 @@ import AuthLayout from '../components/AuthLayout'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
 
-const RESET_NOTICE =
-  'Password reset is not part of this demo. Create a new account if you are locked out.'
-
 export default function Login() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [remember, setRemember] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const emailError = submitted && !email.trim() ? 'Enter your email address.' : ''
+  const passwordError = submitted && !password ? 'Enter your password.' : ''
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setNotice('')
+    setSubmitted(true)
+    if (!email.trim() || !password) {
+      document.querySelector('.auth-field.is-invalid input')?.focus()
+      return
+    }
     setBusy(true)
 
     try {
-      const account = await signIn(email.trim(), password, { remember })
+      const account = await signIn(email.trim(), password, { remember: true })
       const defaultPath =
         account.role === 'admin' ? '/admin' : account.onboarded ? '/' : '/onboarding'
       const from = location.state?.from
@@ -40,23 +43,19 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout
-      eyebrow="Welcome back"
-      title="Sign in,"
-      accent="stay in control"
-      description="Pick up your allowance countdown, spending and savings exactly where you left them."
-    >
-      <form className="auth-form" onSubmit={handleSubmit}>
+    <AuthLayout title="Sign in" description="Welcome back.">
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {error && (
           <p className="auth-alert" role="alert">
             {error}
           </p>
         )}
 
-        <label className="auth-field" htmlFor="login-email">
-          <span className="auth-field__label">Email address</span>
+        <div className={`auth-field${emailError ? ' is-invalid' : ''}`}>
+          <label className="auth-field__label" htmlFor="login-email">
+            Email
+          </label>
           <span className="auth-input-wrap">
-            <Icon name="mail" size={18} />
             <input
               id="login-email"
               className="auth-input"
@@ -66,25 +65,33 @@ export default function Login() {
               placeholder="you@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              required
+              aria-invalid={emailError ? 'true' : undefined}
+              aria-describedby={emailError ? 'login-email-error' : undefined}
             />
           </span>
-        </label>
+          {emailError && (
+            <span id="login-email-error" className="auth-hint auth-hint--error">
+              <Icon name="alert" size={16} />
+              {emailError}
+            </span>
+          )}
+        </div>
 
-        <label className="auth-field" htmlFor="login-password">
-          <span className="auth-field__label">Password</span>
+        <div className={`auth-field${passwordError ? ' is-invalid' : ''}`}>
+          <label className="auth-field__label" htmlFor="login-password">
+            Password
+          </label>
           <span className="auth-input-wrap">
-            <Icon name="lock" size={18} />
             <input
               id="login-password"
-              className="auth-input auth-input--secret"
+              className="auth-input"
               name="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              placeholder="Your password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              required
+              aria-invalid={passwordError ? 'true' : undefined}
+              aria-describedby={passwordError ? 'login-password-error' : undefined}
             />
             <button
               type="button"
@@ -96,39 +103,21 @@ export default function Login() {
               <Icon name={showPassword ? 'eyeOff' : 'eye'} size={20} />
             </button>
           </span>
-        </label>
-
-        <div className="auth-row">
-          <label className="auth-check">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(event) => setRemember(event.target.checked)}
-            />
-            Remember me
-          </label>
-          <button type="button" className="auth-link" onClick={() => setNotice(RESET_NOTICE)}>
-            Forgot password?
-          </button>
+          {passwordError && (
+            <span id="login-password-error" className="auth-hint auth-hint--error">
+              <Icon name="alert" size={16} />
+              {passwordError}
+            </span>
+          )}
         </div>
 
         <button type="submit" className="auth-submit" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
-          {!busy && <Icon name="arrow" size={18} />}
         </button>
       </form>
 
-      {notice && (
-        <p className="auth-hint" role="status">
-          {notice}
-        </p>
-      )}
-
       <p className="auth-switch">
         New to ChopMoney? <Link to="/signup">Create an account</Link>
-      </p>
-      <p className="auth-note">
-        This is a course demo. Use a test password you do not use anywhere else.
       </p>
     </AuthLayout>
   )
